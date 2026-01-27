@@ -582,3 +582,114 @@ h2{margin:10px 0 0; font-size:32px; line-height:1.08}
   .modalGrid{grid-template-columns:1fr}
   .stepsGrid{grid-template-columns:1fr}
 }
+/* ===== MOBILE OPTIMIZE ===== */
+img { max-width: 100%; height: auto; }
+
+/* Делаем типографику резиновой */
+.heroTitle{
+  font-size: clamp(28px, 7vw, 44px) !important;
+  line-height: 1.05 !important;
+}
+h2{
+  font-size: clamp(22px, 5.2vw, 32px) !important;
+  line-height: 1.15 !important;
+}
+
+/* Контейнер чуть свободнее на телефоне */
+@media (max-width: 640px){
+  .container{ width:min(1120px, calc(100% - 24px)); }
+
+  .nav{
+    padding: 10px 0;
+    gap: 10px;
+  }
+
+  .brand{ min-width: unset; gap: 10px; }
+
+  /* Лого и тексты в шапке */
+  .brandTitle{
+    font-size: 16px;
+    line-height: 1.1;
+  }
+  .brandSub{
+    font-size: 11px;
+    line-height: 1.25;
+  }
+
+  /* Кнопки в шапке и везде — в столбик */
+  .actions{
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    justify-content: stretch;
+  }
+  .btn{
+    width: 100%;
+    justify-content: center;
+    padding: 12px 14px;
+    font-size: 14px;
+  }
+
+  /* Hero */
+  .hero{
+    padding: 18px 0 8px;
+    gap: 12px;
+  }
+  .heroSub{
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .heroBtns{
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  /* Бейджи и «почему мы» */
+  .badgeRow{ gap: 8px; }
+  .badge{ width: 100%; text-align: center; }
+
+  /* Секции меньше по отступам */
+  .section{ padding: 26px 0 0; scroll-margin-top: 86px; }
+
+  /* Сетки — в 1 колонку */
+  .grid3{ grid-template-columns: 1fr !important; }
+  .grid2{ grid-template-columns: 1fr !important; }
+  .worksGrid{ grid-template-columns: 1fr !important; }
+
+  /* Фото работ чуть выше */
+  .workImg{ height: 160px; }
+
+  /* Пилюли выбора услуги — в 1 колонку */
+  .pillGrid{ grid-template-columns: 1fr !important; }
+  .pill{ padding: 14px; }
+
+  /* Кнопки действий в расчете */
+  .calcActions{
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  /* Контакты */
+  .contactBtns{
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  /* Модалки на телефоне */
+  .modal{
+    width: min(760px, 100%);
+    padding: 12px;
+  }
+  .modalGrid{ grid-template-columns: 1fr !important; }
+}
+
+/* Очень маленькие телефоны */
+@media (max-width: 420px){
+  .logoImg{ width: 58px; height: 58px; }
+  .btn{ padding: 12px 12px; font-size: 13.5px; }
+  .badge{ font-size: 12px; padding: 8px 10px; }
+}
