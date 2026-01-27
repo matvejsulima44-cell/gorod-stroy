@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { useMemo, useState } from "react";
 
-  const [menuOpen, setMenuOpen] = useState(false);
 
 const COMPANY = "ГОРОД СТРОЙ";
 const CITY = "Санкт-Петербург";
@@ -97,6 +96,7 @@ function serviceLabel(key: ServiceKey) {
 }
 
 export default function Page() {
+   const [menuOpen, setMenuOpen] = useState(false);
   const tg1 = useMemo(() => `https://t.me/${TG_MANAGER_1}`, []);
   const tg2 = useMemo(() => `https://t.me/${TG_MANAGER_2}`, []);
 
@@ -292,104 +292,94 @@ export default function Page() {
 
   return (
     <>
-            {/* HEADER */}
-      <header className="topbar" id="home">
-        <div className="container">
-          <div className="navV2">
-            <div className="navRow">
-              <div className="brand">
-                <div className="logoBox">
-                  <Image
-                    src="/logo-shield.png"
-                    alt="ГОРОД СТРОЙ"
-                    width={84}
-                    height={84}
-                    className="logoImg"
-                    priority
-                  />
-                </div>
+     {/* HEADER */}
+<header className="topbar" id="home">
+  <div className="container">
+    <div className="navV2">
+      <div className="navRow">
+        <div className="brand">
+          <div className="logoBox">
+            <Image
+              src="/logo-shield.png"
+              alt="ГОРОД СТРОЙ"
+              width={64}
+              height={64}
+              className="logoImg"
+              priority
+            />
+          </div>
 
-                <div>
-                  <div className="brandTitle">{COMPANY}</div>
-                  <div className="brandSub">{TAGLINE}</div>
-                </div>
-              </div>
-
-              {/* DESKTOP */}
-              <div className="navDesktop">
-                <div className="navLinks">
-                  <a className="navLink" href="#home">Главная</a>
-                  <a className="navLink" href="#works">Наши работы</a>
-                  <a className="navLink" href="#services">Услуги</a>
-                  <a className="navLink" href="#about">О компании</a>
-                  <a className="navLink" href="#reviews">Отзывы</a>
-                  <a className="navLink" href="#faq">Вопросы</a>
-                  <a className="navLink" href="#contacts">Контакты</a>
-                </div>
-              </div>
-
-              <div className="actionsDesktop">
-                <div className="actions">
-                  <a className="btn btnGold" href="#callback">Заказать звонок</a>
-                  <a className="btn" href="#calc">Рассчитать стоимость</a>
-                  <a className="btn" href={tg1} target="_blank" rel="noreferrer">Telegram</a>
-                  <a className="btn" href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noreferrer">
-                    WhatsApp
-                  </a>
-                  <a className="btn" href={`tel:${PHONE_TEL}`}>Позвонить</a>
-                </div>
-              </div>
-
-              {/* MOBILE BURGER */}
-              <button
-                type="button"
-                className={`burger ${menuOpen ? "open" : ""}`}
-                aria-label="Открыть меню"
-                aria-expanded={menuOpen}
-                onClick={() => setMenuOpen((v) => !v)}
-              >
-                <span />
-                <span />
-                <span />
-              </button>
-            </div>
-
-            {/* MOBILE DROPDOWN */}
-            <div className={`navDrop ${menuOpen ? "open" : ""}`}>
-              <div className="navLinks">
-                {[
-                  ["#home", "Главная"],
-                  ["#works", "Наши работы"],
-                  ["#services", "Услуги"],
-                  ["#about", "О компании"],
-                  ["#reviews", "Отзывы"],
-                  ["#faq", "Вопросы"],
-                  ["#contacts", "Контакты"],
-                ].map(([href, label]) => (
-                  <a
-                    key={href}
-                    className="navLink"
-                    href={href}
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    {label}
-                  </a>
-                ))}
-              </div> 
-
-              <div className="actions">
-                <a className="btn btnGold" href="#callback" onClick={() => setMenuOpen(false)}>Заказать звонок</a>
-                <a className="btn" href="#calc" onClick={() => setMenuOpen(false)}>Рассчитать стоимость</a>
-                <a className="btn" href={tg1} target="_blank" rel="noreferrer">Telegram</a>
-                <a className="btn" href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noreferrer">
-                  WhatsApp
-                </a>
-                <a className="btn" href={`tel:${PHONE_TEL}`}>Позвонить</a>
-              </div>
-            </div>
+          <div>
+            <div className="brandTitle">{COMPANY}</div>
+            <div className="brandSub">{TAGLINE}</div>
           </div>
         </div>
-      </header>
+
+        {/* DESKTOP NAV */}
+        <div className="navDesktop">
+          <div className="navLinks">
+            <a className="navLink" href="#home">Главная</a>
+            <a className="navLink" href="#works">Наши работы</a>
+            <a className="navLink" href="#services">Услуги</a>
+            <a className="navLink" href="#about">О компании</a>
+            <a className="navLink" href="#reviews">Отзывы</a>
+            <a className="navLink" href="#faq">Вопросы</a>
+            <a className="navLink" href="#contacts">Контакты</a>
+          </div>
+        </div>
+
+        {/* DESKTOP ACTIONS */}
+        <div className="actionsDesktop">
+          <div className="actions">
+            <a className="btn btnGold" href="#callback">Заказать звонок</a>
+            <a className="btn" href="#calc">Рассчитать стоимость</a>
+            <a className="btn" href={tg1} target="_blank" rel="noreferrer">Telegram</a>
+            <a className="btn" href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noreferrer">
+              WhatsApp
+            </a>
+            <a className="btn" href={`tel:${PHONE_TEL}`}>Позвонить</a>
+          </div>
+        </div>
+
+        {/* BURGER (mobile) */}
+        <button
+          type="button"
+          className={`burger ${menuOpen ? "open" : ""}`}
+          aria-label="Открыть меню"
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((v) => !v)}
+        >
+          <span />
+          <span />
+          <span />
+        </button>
+      </div>
+
+      {/* MOBILE DROPDOWN */}
+      <div className={`navDrop ${menuOpen ? "open" : ""}`}>
+        <div className="navLinks">
+          <a className="navLink" href="#home" onClick={() => setMenuOpen(false)}>Главная</a>
+          <a className="navLink" href="#works" onClick={() => setMenuOpen(false)}>Наши работы</a>
+          <a className="navLink" href="#services" onClick={() => setMenuOpen(false)}>Услуги</a>
+          <a className="navLink" href="#about" onClick={() => setMenuOpen(false)}>О компании</a>
+          <a className="navLink" href="#reviews" onClick={() => setMenuOpen(false)}>Отзывы</a>
+          <a className="navLink" href="#faq" onClick={() => setMenuOpen(false)}>Вопросы</a>
+          <a className="navLink" href="#contacts" onClick={() => setMenuOpen(false)}>Контакты</a>
+        </div>
+
+        <div className="actions">
+          <a className="btn btnGold" href="#callback" onClick={() => setMenuOpen(false)}>Заказать звонок</a>
+          <a className="btn" href="#calc" onClick={() => setMenuOpen(false)}>Рассчитать стоимость</a>
+          <a className="btn" href={tg1} target="_blank" rel="noreferrer">Telegram</a>
+          <a className="btn" href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noreferrer">
+            WhatsApp
+          </a>
+          <a className="btn" href={`tel:${PHONE_TEL}`}>Позвонить</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
 
 
       <main>
@@ -572,14 +562,10 @@ export default function Page() {
 
           <div className="grid3" style={{ marginTop: 12 }}>
             {reviews.map((r) => (
-              <div key={r.name} className="card reviewCard">
-  <div className="reviewHead">
-    <b>{r.name}</b>
-    <Stars5 />
-  </div>
-  <div className="muted reviewText">{r.text}</div>
-</div>
-
+              <div key={r.name} className="card">
+                <b>{r.name}</b>
+                <div className="muted" style={{ marginTop: 8, lineHeight: 1.55 }}>{r.text}</div>
+              </div>
             ))}
           </div>
         </section>
@@ -878,14 +864,3 @@ export default function Page() {
     </>
   );
 }
-  function Stars5() {
-    return (
-      <span className="stars" aria-label="5 звезд">
-        {Array.from({ length: 5 }).map((_, i) => (
-          <svg key={i} viewBox="0 0 24 24" className="star" aria-hidden="true">
-            <path d="M12 17.27l-5.18 3.05 1.4-5.97L3.5 9.75l6.11-.52L12 3.6l2.39 5.63 6.11.52-4.72 4.6 1.4 5.97L12 17.27z" />
-          </svg>
-        ))}
-      </span>
-    );
-  }
