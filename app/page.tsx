@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 const COMPANY = "ГОРОД СТРОЙ";
 const CITY = "Санкт-Петербург";
@@ -18,25 +18,13 @@ const WHATSAPP_NUMBER = "79111888636"; // без +
 // VK: лучше открывать чат через vk.me (быстрее попадание в сообщения)
 const VK_LINK = "https://vk.me/id329873544";
 
-type ServiceKey =
-  | "flooring"
-  | "tile"
-  | "finish"
-  | "drywall"
-  | "demo"
-  | "ceilings"
-  | "trash"
-  | "multi";
+type ServiceKey = "flooring" | "tile" | "finish" | "drywall" | "demo" | "ceilings" | "trash" | "multi";
 type DemoVariant = "Демонтаж стен" | "Демонтаж квартиры" | "Демонтаж фундамента" | "";
 
 const SERVICES: Array<{ key: ServiceKey; title: string; desc: string }> = [
   { key: "flooring", title: "Укладка пола", desc: "Ламинат, кварцвинил, паркет, линолеум" },
   { key: "tile", title: "Укладка плитки", desc: "Стены, пол, санузлы — аккуратно и ровно" },
-  {
-    key: "finish",
-    title: "Отделочные работы",
-    desc: "Обои, декоративная штукатурка, покраска, шпатлёвка",
-  },
+  { key: "finish", title: "Отделочные работы", desc: "Обои, декоративная штукатурка, покраска, шпатлёвка" },
   { key: "drywall", title: "Монтаж гипсокартона", desc: "Стены, перегородки, потолки" },
   { key: "demo", title: "Демонтаж", desc: "Аккуратно снимаем, выносим, готовим объект" },
   { key: "ceilings", title: "Потолки", desc: "Грильято/Армстронг/натяжные — под задачу" },
@@ -85,7 +73,7 @@ const WORK_GROUPS = [
       { file: "drywall-3.jpg", alt: "Монтаж гипсокартона — пример 3" },
     ],
   },
-] as const;
+];
 
 // Ориентиры (можешь менять)
 const RATES: Record<Exclude<ServiceKey, "multi">, number> = {
@@ -106,41 +94,9 @@ function serviceLabel(key: ServiceKey) {
   return SERVICES.find((x) => x.key === key)?.title ?? key;
 }
 
-function Stars5() {
-  return (
-    <span aria-label="5 звезд" title="5 звезд" style={{ display: "inline-flex", gap: 3 }}>
-      {Array.from({ length: 5 }).map((_, i) => (
-        <span
-          key={i}
-          style={{
-            fontSize: 14,
-            lineHeight: 1,
-            color: "rgba(214,177,90,1)",
-            textShadow: "0 0 10px rgba(214,177,90,.18)",
-          }}
-        >
-          ★
-        </span>
-      ))}
-    </span>
-  );
-}
-
 export default function Page() {
   const tg1 = useMemo(() => `https://t.me/${TG_MANAGER_1}`, []);
   const tg2 = useMemo(() => `https://t.me/${TG_MANAGER_2}`, []);
-
-  // burger
-  const [menuOpen, setMenuOpen] = useState(false);
-  const closeMenu = () => setMenuOpen(false);
-
-  useEffect(() => {
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") setMenuOpen(false);
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
 
   const [service, setService] = useState<ServiceKey>("ceilings");
   const [area, setArea] = useState<number>(7);
@@ -167,6 +123,11 @@ export default function Page() {
   const [callName, setCallName] = useState("");
   const [callPhone, setCallPhone] = useState("");
   const [callTime, setCallTime] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  function closeMenu() {
+    setMenuOpen(false);
+  }
 
   const chosenMultiList = Object.entries(multiPick)
     .filter(([, v]) => v)
@@ -279,7 +240,7 @@ export default function Page() {
   function onChooseService(k: ServiceKey) {
     if (k === "demo") {
       setService("demo");
-      setDemoOpen(true);
+      setDemoOpen(true); // выбор варианта демонтажа
       return;
     }
     if (k === "multi") {
@@ -340,84 +301,43 @@ export default function Page() {
           <div className="navV2">
             <div className="navRow">
               <div className="brand">
-                <div className="logoBox" aria-label="Логотип">
-                  <Image
-                    src="/logo-shield.png"
-                    alt="ГОРОД СТРОЙ"
-                    width={84}
-                    height={84}
-                    className="logoImg"
-                    priority
-                    // главное: без пустых полей внутри — cover
-                    style={{ objectFit: "cover" }}
-                  />
+                <div className="logoBox" aria-hidden="true">
+                  <Image src="/logo-shield.png" alt="" width={96} height={96} className="logoImg" />
                 </div>
-
                 <div>
                   <div className="brandTitle">{COMPANY}</div>
                   <div className="brandSub">{TAGLINE}</div>
                 </div>
               </div>
 
-              {/* DESKTOP */}
               <div className="navDesktop">
                 <div className="navLinks">
-                  <a className="navLink" href="#home">
-                    Главная
-                  </a>
-                  <a className="navLink" href="#works">
-                    Наши работы
-                  </a>
-                  <a className="navLink" href="#services">
-                    Услуги
-                  </a>
-                  <a className="navLink" href="#about">
-                    О компании
-                  </a>
-                  <a className="navLink" href="#reviews">
-                    Отзывы
-                  </a>
-                  <a className="navLink" href="#faq">
-                    Вопросы
-                  </a>
-                  <a className="navLink" href="#contacts">
-                    Контакты
-                  </a>
+                  <a className="navLink" href="#home">Главная</a>
+                  <a className="navLink" href="#works">Наши работы</a>
+                  <a className="navLink" href="#services">Услуги</a>
+                  <a className="navLink" href="#about">О компании</a>
+                  <a className="navLink" href="#reviews">Отзывы</a>
+                  <a className="navLink" href="#faq">Вопросы</a>
+                  <a className="navLink" href="#contacts">Контакты</a>
                 </div>
               </div>
 
-              <div className="actionsDesktop">
-                <div className="actions">
-                  <a className="btn btnGold" href="#callback">
-                    Заказать звонок
-                  </a>
-                  <a className="btn" href="#calc">
-                    Рассчитать стоимость
-                  </a>
-                  <a className="btn" href={tg1} target="_blank" rel="noreferrer">
-                    Telegram
-                  </a>
-                  <a
-                    className="btn"
-                    href={`https://wa.me/${WHATSAPP_NUMBER}`}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    WhatsApp
-                  </a>
-                  <a className="btn" href={`tel:${PHONE_TEL}`}>
-                    Позвонить
-                  </a>
-                </div>
+              <div className="actions actionsDesktop">
+                <a className="btn btnGold" href="#callback">Заказать звонок</a>
+                <a className="btn" href="#calc">Рассчитать стоимость</a>
+                <a className="btn" href={tg1} target="_blank" rel="noreferrer">Telegram</a>
+                <a className="btn" href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noreferrer">
+                  WhatsApp
+                </a>
+                <a className="btn" href={`tel:${PHONE_TEL}`}>Позвонить</a>
               </div>
 
-              {/* BURGER */}
               <button
                 type="button"
                 className={`burger ${menuOpen ? "open" : ""}`}
-                aria-label={menuOpen ? "Закрыть меню" : "Открыть меню"}
+                aria-label="Меню"
                 aria-expanded={menuOpen}
-                onClick={() => setMenuOpen((v) => !v)}
+                onClick={() => setMenuOpen((value) => !value)}
               >
                 <span />
                 <span />
@@ -425,40 +345,21 @@ export default function Page() {
               </button>
             </div>
 
-            {/* MOBILE DROPDOWN */}
             <div className={`navDrop ${menuOpen ? "open" : ""}`}>
               <div className="navLinks">
-                <a className="navLink" href="#home" onClick={closeMenu}>
-                  Главная
-                </a>
-                <a className="navLink" href="#works" onClick={closeMenu}>
-                  Наши работы
-                </a>
-                <a className="navLink" href="#services" onClick={closeMenu}>
-                  Услуги
-                </a>
-                <a className="navLink" href="#about" onClick={closeMenu}>
-                  О компании
-                </a>
-                <a className="navLink" href="#reviews" onClick={closeMenu}>
-                  Отзывы
-                </a>
-                <a className="navLink" href="#faq" onClick={closeMenu}>
-                  Вопросы
-                </a>
-                <a className="navLink" href="#contacts" onClick={closeMenu}>
-                  Контакты
-                </a>
+                <a className="navLink" href="#home" onClick={closeMenu}>Главная</a>
+                <a className="navLink" href="#works" onClick={closeMenu}>Наши работы</a>
+                <a className="navLink" href="#services" onClick={closeMenu}>Услуги</a>
+                <a className="navLink" href="#about" onClick={closeMenu}>О компании</a>
+                <a className="navLink" href="#reviews" onClick={closeMenu}>Отзывы</a>
+                <a className="navLink" href="#faq" onClick={closeMenu}>Вопросы</a>
+                <a className="navLink" href="#contacts" onClick={closeMenu}>Контакты</a>
               </div>
 
               <div className="actions">
-                <a className="btn btnGold" href="#callback" onClick={closeMenu}>
-                  Заказать звонок
-                </a>
-                <a className="btn" href="#calc" onClick={closeMenu}>
-                  Рассчитать стоимость
-                </a>
-                <a className="btn" href={tg1} target="_blank" rel="noreferrer">
+                <a className="btn btnGold" href="#callback" onClick={closeMenu}>Заказать звонок</a>
+                <a className="btn" href="#calc" onClick={closeMenu}>Рассчитать стоимость</a>
+                <a className="btn" href={tg1} target="_blank" rel="noreferrer" onClick={closeMenu}>
                   Telegram
                 </a>
                 <a
@@ -466,12 +367,11 @@ export default function Page() {
                   href={`https://wa.me/${WHATSAPP_NUMBER}`}
                   target="_blank"
                   rel="noreferrer"
+                  onClick={closeMenu}
                 >
                   WhatsApp
                 </a>
-                <a className="btn" href={`tel:${PHONE_TEL}`}>
-                  Позвонить
-                </a>
+                <a className="btn" href={`tel:${PHONE_TEL}`} onClick={closeMenu}>Позвонить</a>
               </div>
             </div>
           </div>
@@ -483,7 +383,6 @@ export default function Page() {
         <section className="container hero">
           <div className="card heroCard">
             <div className="kicker">РАБОТАЕМ ПО САНКТ-ПЕТЕРБУРГУ</div>
-
             <div className="heroQuickLinks">
               <a
                 className="quickBtn quickBtnGold"
@@ -497,25 +396,18 @@ export default function Page() {
                 VK
               </a>
             </div>
-
             <div className="heroTitle">
               Делаем ремонт и потолки <span>аккуратно и в срок.</span>
             </div>
             <div className="heroSub">
-              {COMPANY} — косметический ремонт, демонтаж, потолки и вывоз мусора. Прозрачная смета,
-              нормальные сроки, чистота после работ.
+              {COMPANY} — косметический ремонт, демонтаж, потолки и вывоз мусора.
+              Прозрачная смета, нормальные сроки, чистота после работ.
             </div>
 
             <div className="heroBtns">
-              <a className="btn btnGold" href="#calc">
-                Рассчитать стоимость
-              </a>
-              <a className="btn" href={`tel:${PHONE_TEL}`}>
-                Позвонить: {PHONE_DISPLAY}
-              </a>
-              <a className="btn" href={tg1} target="_blank" rel="noreferrer">
-                Telegram (Менеджер 1)
-              </a>
+              <a className="btn btnGold" href="#calc">Рассчитать стоимость</a>
+              <a className="btn" href={`tel:${PHONE_TEL}`}>Позвонить: {PHONE_DISPLAY}</a>
+              <a className="btn" href={tg1} target="_blank" rel="noreferrer">Telegram (Менеджер 1)</a>
             </div>
 
             {/* WHY — дорого/богато */}
@@ -580,7 +472,6 @@ export default function Page() {
                 <div className="whyTitle">Как мы работаем</div>
                 <div className="whyPill">Этапы</div>
               </div>
-
               <div className="stepsGrid">
                 {["Заявка", "Замер/консультация", "Смета", "Работа", "Приёмка"].map((step, index) => (
                   <div key={step} className="stepCard">
@@ -615,15 +506,9 @@ export default function Page() {
                   </div>
                   <div className="serviceDesc muted">{s.desc}</div>
                   <div className="serviceBtns">
-                    <a className="btnSm btnGoldSm" href="#calc">
-                      Рассчитать
-                    </a>
-                    <a className="btnSm" href={`tel:${PHONE_TEL}`}>
-                      Позвонить
-                    </a>
-                    <a className="btnSm" href={tg1} target="_blank" rel="noreferrer">
-                      Менеджер 1
-                    </a>
+                    <a className="btnSm btnGoldSm" href="#calc">Рассчитать</a>
+                    <a className="btnSm" href={`tel:${PHONE_TEL}`}>Позвонить</a>
+                    <a className="btnSm" href={tg1} target="_blank" rel="noreferrer">Менеджер 1</a>
                   </div>
                 </div>
               ))}
@@ -635,7 +520,6 @@ export default function Page() {
         <section className="container section" id="works">
           <div className="kicker">НАШИ РАБОТЫ</div>
           <h2>Примеры работ</h2>
-
           {WORK_GROUPS.map((group) => (
             <div key={group.title} style={{ marginTop: 14 }}>
               <h3 style={{ margin: "6px 0 10px" }}>{group.title}</h3>
@@ -669,13 +553,8 @@ export default function Page() {
           <div className="grid3" style={{ marginTop: 12 }}>
             {reviews.map((r) => (
               <div key={r.name} className="card">
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-                  <b>{r.name}</b>
-                  <Stars5 />
-                </div>
-                <div className="muted" style={{ marginTop: 8, lineHeight: 1.55 }}>
-                  {r.text}
-                </div>
+                <b>{r.name}</b>
+                <div className="muted" style={{ marginTop: 8, lineHeight: 1.55 }}>{r.text}</div>
               </div>
             ))}
           </div>
@@ -698,11 +577,9 @@ export default function Page() {
               {SERVICES.map((s) => {
                 const active = service === s.key;
                 const subtitle =
-                  s.key === "demo" && demoVariant
-                    ? `Выбрано: ${demoVariant}`
-                    : s.key === "multi" && chosenMultiList.length
-                      ? `Выбрано: ${chosenMultiList.join(", ")}`
-                      : s.desc;
+                  s.key === "demo" && demoVariant ? `Выбрано: ${demoVariant}` :
+                  s.key === "multi" && chosenMultiList.length ? `Выбрано: ${chosenMultiList.join(", ")}` :
+                  s.desc;
 
                 return (
                   <button
@@ -784,12 +661,8 @@ export default function Page() {
               <button className="btn" type="button" onClick={openVK}>
                 Открыть VK
               </button>
-              <a className="btn" href={`tel:${PHONE_TEL}`}>
-                Позвонить
-              </a>
-              <a className="btn" href={tg2} target="_blank" rel="noreferrer">
-                Менеджер 2
-              </a>
+              <a className="btn" href={`tel:${PHONE_TEL}`}>Позвонить</a>
+              <a className="btn" href={tg2} target="_blank" rel="noreferrer">Менеджер 2</a>
             </div>
 
             {toast && <div className="notice ok">{toast}</div>}
@@ -798,7 +671,9 @@ export default function Page() {
           <div className="card" style={{ marginTop: 12 }} id="callback">
             <div className="kicker">ЗАЯВКА НА ЗВОНОК</div>
             <h2 style={{ marginTop: 8 }}>Перезвоните мне</h2>
-            <p className="muted">Оставь имя и телефон — отправим заявку в Telegram или WhatsApp.</p>
+            <p className="muted">
+              Оставь имя и телефон — отправим заявку в Telegram или WhatsApp.
+            </p>
 
             <div className="grid2" style={{ marginTop: 12 }}>
               <div className="field">
@@ -855,11 +730,7 @@ export default function Page() {
               const open = faqOpen === idx;
               return (
                 <div key={f.q} className={`faqItem ${open ? "open" : ""}`}>
-                  <button
-                    className="faqQ"
-                    onClick={() => setFaqOpen(open ? null : idx)}
-                    type="button"
-                  >
+                  <button className="faqQ" onClick={() => setFaqOpen(open ? null : idx)} type="button">
                     <span>{f.q}</span>
                     <span className="faqPlus">{open ? "−" : "+"}</span>
                   </button>
@@ -880,57 +751,34 @@ export default function Page() {
           <div className="grid3" style={{ marginTop: 12 }}>
             <div className="card">
               <b>Телефон</b>
-              <div className="muted" style={{ marginTop: 6 }}>
-                {PHONE_DISPLAY}
-              </div>
+              <div className="muted" style={{ marginTop: 6 }}>{PHONE_DISPLAY}</div>
               <div style={{ marginTop: 12 }}>
-                <a className="btn btnGold btnWide" href={`tel:${PHONE_TEL}`}>
-                  Позвонить
-                </a>
+                <a className="btn btnGold btnWide" href={`tel:${PHONE_TEL}`}>Позвонить</a>
               </div>
             </div>
 
             <div className="card">
               <b>Мессенджеры</b>
-              <div className="muted" style={{ marginTop: 6 }}>
-                Telegram / WhatsApp
-              </div>
+              <div className="muted" style={{ marginTop: 6 }}>Telegram / WhatsApp</div>
               <div className="contactBtns">
-                <a className="btn" href={tg1} target="_blank" rel="noreferrer">
-                  Telegram (Менеджер 1)
-                </a>
-                <a className="btn" href={tg2} target="_blank" rel="noreferrer">
-                  Telegram (Менеджер 2)
-                </a>
-                <a
-                  className="btn"
-                  href={`https://wa.me/${WHATSAPP_NUMBER}`}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  WhatsApp
-                </a>
+                <a className="btn" href={tg1} target="_blank" rel="noreferrer">Telegram (Менеджер 1)</a>
+                <a className="btn" href={tg2} target="_blank" rel="noreferrer">Telegram (Менеджер 2)</a>
+                <a className="btn" href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noreferrer">WhatsApp</a>
               </div>
             </div>
 
             <div className="card">
               <b>VK</b>
-              <div className="muted" style={{ marginTop: 6 }}>
-                Можно написать в VK
-              </div>
+              <div className="muted" style={{ marginTop: 6 }}>Можно написать в VK</div>
               <div style={{ marginTop: 12 }}>
-                <a className="btn btnWide" href={VK_LINK} target="_blank" rel="noreferrer">
-                  Открыть VK
-                </a>
+                <a className="btn btnWide" href={VK_LINK} target="_blank" rel="noreferrer">Открыть VK</a>
               </div>
             </div>
           </div>
         </section>
 
         <footer className="footer">
-          <div className="container">
-            © {new Date().getFullYear()} {COMPANY} • {CITY}
-          </div>
+          <div className="container">© {new Date().getFullYear()} {COMPANY} • {CITY}</div>
         </footer>
 
         {/* MODAL — Демонтаж варианты */}
@@ -942,34 +790,26 @@ export default function Page() {
                   <div className="modalTitle">Выберите тип демонтажа</div>
                   <div className="muted">Чтобы точнее посчитать ориентир.</div>
                 </div>
-                <button className="iconBtn" onClick={() => setDemoOpen(false)} aria-label="Закрыть">
-                  ✕
-                </button>
+                <button className="iconBtn" onClick={() => setDemoOpen(false)} aria-label="Закрыть">✕</button>
               </div>
 
               <div className="modalGrid">
-                {(["Демонтаж стен", "Демонтаж квартиры", "Демонтаж фундамента"] as const).map(
-                  (v) => (
-                    <button
-                      key={v}
-                      type="button"
-                      className={`modalPick ${demoVariant === v ? "active" : ""}`}
-                      onClick={() => setDemoVariant(v)}
-                    >
-                      <div className="modalPickTitle">{v}</div>
-                      <div className="modalPickDesc">Уточним объём и быстро дадим смету</div>
-                    </button>
-                  )
-                )}
+                {(["Демонтаж стен", "Демонтаж квартиры", "Демонтаж фундамента"] as const).map((v) => (
+                  <button
+                    key={v}
+                    type="button"
+                    className={`modalPick ${demoVariant === v ? "active" : ""}`}
+                    onClick={() => setDemoVariant(v)}
+                  >
+                    <div className="modalPickTitle">{v}</div>
+                    <div className="modalPickDesc">Уточним объём и быстро дадим смету</div>
+                  </button>
+                ))}
               </div>
 
               <div className="modalBottom">
-                <div className="muted">
-                  Выбрано: <b>{demoVariant || "не выбрано"}</b>
-                </div>
-                <button className="btn btnGold" onClick={() => setDemoOpen(false)}>
-                  Готово
-                </button>
+                <div className="muted">Выбрано: <b>{demoVariant || "не выбрано"}</b></div>
+                <button className="btn btnGold" onClick={() => setDemoOpen(false)}>Готово</button>
               </div>
             </div>
           </div>
@@ -984,37 +824,28 @@ export default function Page() {
                   <div className="modalTitle">Выберите несколько услуг</div>
                   <div className="muted">Это поможет собрать смету точнее.</div>
                 </div>
-                <button className="iconBtn" onClick={() => setMultiOpen(false)} aria-label="Закрыть">
-                  ✕
-                </button>
+                <button className="iconBtn" onClick={() => setMultiOpen(false)} aria-label="Закрыть">✕</button>
               </div>
 
               <div className="modalGrid">
-                {(["flooring", "tile", "finish", "drywall", "demo", "ceilings", "trash"] as const).map(
-                  (k) => (
-                    <label key={k} className="checkCard">
-                      <input
-                        type="checkbox"
-                        checked={multiPick[k]}
-                        onChange={(e) => setMultiPick({ ...multiPick, [k]: e.target.checked })}
-                      />
-                      <div>
-                        <div className="checkTitle">{serviceLabel(k)}</div>
-                        <div className="checkDesc">{SERVICES.find((s) => s.key === k)?.desc}</div>
-                      </div>
-                    </label>
-                  )
-                )}
+                {(["flooring", "tile", "finish", "drywall", "demo", "ceilings", "trash"] as const).map((k) => (
+                  <label key={k} className="checkCard">
+                    <input
+                      type="checkbox"
+                      checked={multiPick[k]}
+                      onChange={(e) => setMultiPick({ ...multiPick, [k]: e.target.checked })}
+                    />
+                    <div>
+                      <div className="checkTitle">{serviceLabel(k)}</div>
+                      <div className="checkDesc">{SERVICES.find((s) => s.key === k)?.desc}</div>
+                    </div>
+                  </label>
+                ))}
               </div>
 
               <div className="modalBottom">
-                <div className="muted">
-                  Выбрано:{" "}
-                  <b>{chosenMultiList.length ? chosenMultiList.join(", ") : "ничего"}</b>
-                </div>
-                <button className="btn btnGold" onClick={() => setMultiOpen(false)}>
-                  Готово
-                </button>
+                <div className="muted">Выбрано: <b>{chosenMultiList.length ? chosenMultiList.join(", ") : "ничего"}</b></div>
+                <button className="btn btnGold" onClick={() => setMultiOpen(false)}>Готово</button>
               </div>
             </div>
           </div>
