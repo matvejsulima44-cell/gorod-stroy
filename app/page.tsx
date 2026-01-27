@@ -295,9 +295,18 @@ export default function Page() {
         <div className="container">
           <div className="nav">
             <div className="brand">
-              <div className="logoImgWrap" aria-hidden="true">
-                <Image src="/logo-shield.png" alt="" width={56} height={56} className="logoImg" />
-              </div>
+           <div className="logoBox">
+  <Image
+    src="/logo-shield.png"
+    alt="ГОРОД СТРОЙ"
+    width={64}
+    height={64}
+    className="logoImg"
+    priority
+  />
+</div>
+
+
               <div>
                 <div className="brandTitle">{COMPANY}</div>
                 <div className="brandSub">{TAGLINE}</div>
