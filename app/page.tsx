@@ -1,220 +1,225 @@
 "use client";
 
 import Image from "next/image";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 const COMPANY = "ГОРОД СТРОЙ";
-const CITY = "Санкт-Петербург";
 const TAGLINE = "Косметический ремонт • Демонтаж • Потолки • Вывоз мусора";
 
 const PHONE_DISPLAY = "+7 911 188-86-36";
 const PHONE_TEL = "+79111888636";
+const WHATSAPP_NUMBER = "79111888636";
 
-const TG_MANAGER_1 = "nobot8";
-const TG_MANAGER_2 = "MANAGER_STREET_STYLE";
+// Вставь свои реальные ссылки:
+const tg1 = "https://t.me/"; // Менеджер 1
+const tg2 = "https://t.me/"; // Менеджер 2 (если нужен)
+const vkLink = "https://vk.com/";
 
-const WHATSAPP_NUMBER = "79111888636"; // без +
-const VK_LINK = "https://vk.me/id329873544";
+type ServiceKey =
+  | "cosmetic"
+  | "demolition"
+  | "ceilings"
+  | "trash"
+  | "drywall"
+  | "floors"
+  | "tile"
+  | "finish";
 
-type ServiceKey = "repair" | "demo" | "ceilings" | "trash" | "multi";
-type DemoVariant = "Демонтаж стен" | "Демонтаж квартиры" | "Демонтаж фундамента" | "";
-
-const SERVICES: Array<{ key: ServiceKey; title: string; desc: string }> = [
-  { key: "repair", title: "Косметический ремонт", desc: "Стены/потолки, покраска, мелкие работы" },
-  { key: "demo", title: "Демонтаж", desc: "Аккуратно снимаем, выносим, готовим объект" },
-  { key: "ceilings", title: "Потолки", desc: "Грильято/Армстронг/натяжные — под задачу" },
-  { key: "trash", title: "Вывоз мусора", desc: "Погрузка и вывоз, быстро освобождаем" },
-  { key: "multi", title: "Нужно несколько", desc: "Смешанная задача — подберём решение" },
+const SERVICES: {
+  key: ServiceKey;
+  title: string;
+  desc: string;
+  baseMin: number;
+  baseMax: number;
+  unit: string;
+}[] = [
+  {
+    key: "cosmetic",
+    title: "Косметический ремонт",
+    desc: "Стены/потолки, покраска, мелкие работы",
+    baseMin: 1600,
+    baseMax: 2800,
+    unit: "м²",
+  },
+  {
+    key: "demolition",
+    title: "Демонтаж",
+    desc: "Аккуратно снимаем, выносим, готовим объект",
+    baseMin: 300,
+    baseMax: 900,
+    unit: "м²",
+  },
+  {
+    key: "ceilings",
+    title: "Потолки",
+    desc: "Грильято/Армстронг/натяжные — под задачу",
+    baseMin: 1200,
+    baseMax: 3500,
+    unit: "м²",
+  },
+  {
+    key: "trash",
+    title: "Вывоз мусора",
+    desc: "Погрузка и вывоз, быстро освобождаем",
+    baseMin: 3000,
+    baseMax: 12000,
+    unit: "заказ",
+  },
+  // ДОБАВЛЕНО: такие же категории, как “Наши работы”
+  {
+    key: "drywall",
+    title: "Монтаж гипсокартона",
+    desc: "Стены, перегородки, потолки",
+    baseMin: 900,
+    baseMax: 2200,
+    unit: "м²",
+  },
+  {
+    key: "floors",
+    title: "Полы",
+    desc: "Ламинат/кварцвинил/выравнивание",
+    baseMin: 700,
+    baseMax: 1900,
+    unit: "м²",
+  },
+  {
+    key: "tile",
+    title: "Укладка плитки",
+    desc: "Стены, пол, санузлы — аккуратно и ровно",
+    baseMin: 2200,
+    baseMax: 5200,
+    unit: "м²",
+  },
+  {
+    key: "finish",
+    title: "Отделочные работы",
+    desc: "Обои, декоративная штукатурка, покраска, шпаклёвка",
+    baseMin: 900,
+    baseMax: 2600,
+    unit: "м²",
+  },
 ];
 
-const RATES: Record<Exclude<ServiceKey, "multi">, number> = {
-  repair: 900,
-  demo: 650,
-  ceilings: 1200,
-  trash: 350,
-};
+const WORKS = [
+  {
+    title: "Потолки",
+    items: [
+      "/works/ceiling-1.jpg",
+      "/works/ceiling-2.jpg",
+      "/works/ceiling-3.jpg",
+      "/works/ceiling-4.jpg",
+      "/works/ceiling-5.jpg",
+      "/works/ceiling-6.jpg",
+      "/works/ceiling-7.jpg",
+    ],
+  },
+  {
+    title: "Монтаж гипсокартона",
+    items: ["/works/drywall-1.jpg", "/works/drywall-2.jpg", "/works/drywall-3.jpg"],
+  },
+  {
+    title: "Плитка / санузлы",
+    items: ["/works/tile-1.jpg", "/works/tile-2.jpg", "/works/tile-3.jpg"],
+  },
+  {
+    title: "Полы",
+    items: ["/works/floor-1.jpg", "/works/floor-2.jpg", "/works/floor-3.jpg"],
+  },
+  {
+    title: "Финиш / отделка",
+    items: ["/works/finish-1.jpg", "/works/finish-2.jpg", "/works/finish-3.jpg"],
+  },
+];
 
-function rub(n: number) {
-  return new Intl.NumberFormat("ru-RU").format(Math.round(n));
+function encodeText(t: string) {
+  return encodeURIComponent(t);
 }
 
-function serviceLabel(key: ServiceKey) {
-  return SERVICES.find((x) => x.key === key)?.title ?? key;
+function openTelegram(text: string, link = tg1) {
+  // если tg1 пустой — просто откроет телеграм без чата
+  const url = link && link !== "https://t.me/" ? `${link}?text=${encodeText(text)}` : `https://t.me/share/url?text=${encodeText(text)}`;
+  window.open(url, "_blank", "noopener,noreferrer");
+}
+
+function openWhatsApp(text: string) {
+  const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeText(text)}`;
+  window.open(url, "_blank", "noopener,noreferrer");
+}
+
+function openVK(text: string) {
+  // Универсально: открываем VK, текст будет в буфере (клиент вставит сам)
+  // Если у тебя есть конкретный чат/сообщество — скажи, сделаю прямую ссылку.
+  window.open(vkLink, "_blank", "noopener,noreferrer");
+  navigator.clipboard?.writeText(text).catch(() => {});
 }
 
 export default function Page() {
-  const tg1 = useMemo(() => `https://t.me/${TG_MANAGER_1}`, []);
-  const tg2 = useMemo(() => `https://t.me/${TG_MANAGER_2}`, []);
+  const [mobileMenu, setMobileMenu] = useState(false);
 
-  // MOBILE MENU
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  // CALC
-  const [service, setService] = useState<ServiceKey>("ceilings");
-  const [area, setArea] = useState<number>(7);
-
-  const [demoOpen, setDemoOpen] = useState(false);
-  const [demoVariant, setDemoVariant] = useState<DemoVariant>("");
-
-  const [multiOpen, setMultiOpen] = useState(false);
-  const [multiPick, setMultiPick] = useState({
-    repair: true,
-    demo: false,
-    ceilings: true,
-    trash: false,
-  });
-
-  // FORM (общие)
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
+  // калькулятор
+  const [selected, setSelected] = useState<ServiceKey[]>(["cosmetic"]);
+  const [area, setArea] = useState<number>(30); // м²
   const [comment, setComment] = useState("");
 
-  // CALLBACK (заказать звонок)
-  const [callbackWhen, setCallbackWhen] = useState("");
+  // заявка на звонок
+  const [cbName, setCbName] = useState("");
+  const [cbPhone, setCbPhone] = useState("");
 
-  const [toast, setToast] = useState<string>("");
+  useEffect(() => {
+    const onResize = () => {
+      // при переходе на ПК закрываем бургер
+      if (window.innerWidth >= 980) setMobileMenu(false);
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
 
-  const chosenMultiList = Object.entries(multiPick)
-    .filter(([, v]) => v)
-    .map(([k]) => serviceLabel(k as ServiceKey));
+  const selectedServices = useMemo(() => {
+    const map = new Map<ServiceKey, (typeof SERVICES)[number]>();
+    SERVICES.forEach((s) => map.set(s.key, s));
+    return selected.map((k) => map.get(k)).filter(Boolean) as (typeof SERVICES)[number][];
+  }, [selected]);
 
   const estimate = useMemo(() => {
-    const safeArea = Number.isFinite(area) && area > 0 ? area : 0;
+    // логика: считаем диапазон
+    // Для "заказ" (вывоз мусора) не умножаем на площадь.
+    let min = 0;
+    let max = 0;
 
-    if (service === "multi") {
-      const keys = (Object.entries(multiPick)
-        .filter(([, v]) => v)
-        .map(([k]) => k) as Array<Exclude<ServiceKey, "multi">>);
+    selectedServices.forEach((s) => {
+      const mult = s.unit === "заказ" ? 1 : Math.max(1, area || 1);
+      min += s.baseMin * mult;
+      max += s.baseMax * mult;
+    });
 
-      if (keys.length === 0) return null;
+    // округлим красиво
+    const round = (n: number) => Math.round(n / 100) * 100;
+    return { min: round(min), max: round(max) };
+  }, [selectedServices, area]);
 
-      const base = keys.reduce((sum, k) => sum + RATES[k] * safeArea, 0);
-      const min = Math.max(4500, base * 0.8);
-      const max = Math.max(8500, base * 1.25);
-      return { min, max };
-    }
+  const calcText = useMemo(() => {
+    const list = selectedServices.map((s) => `• ${s.title}`).join("\n");
+    const areaLine = `Площадь: ${area || 0} м²`;
+    const priceLine = `Оценка: ${estimate.min.toLocaleString("ru-RU")} – ${estimate.max.toLocaleString("ru-RU")} ₽`;
+    const c = comment.trim() ? `Комментарий: ${comment.trim()}` : "";
+    return `Здравствуйте! Хочу расчет стоимости.\n\nУслуги:\n${list}\n\n${areaLine}\n${priceLine}\n${c}`.trim();
+  }, [selectedServices, area, estimate, comment]);
 
-    const base = (RATES[service] ?? 0) * safeArea;
-    const min = Math.max(3500, base * 0.85);
-    const max = Math.max(7500, base * 1.2);
-    return { min, max };
-  }, [area, service, multiPick]);
+  const callbackText = useMemo(() => {
+    const n = cbName.trim() ? cbName.trim() : "—";
+    const p = cbPhone.trim() ? cbPhone.trim() : "—";
+    return `Заявка на звонок:\nИмя: ${n}\nТелефон: ${p}\n\nПерезвоните, пожалуйста.`;
+  }, [cbName, cbPhone]);
 
-  function buildCalcLeadText() {
-    const lines: string[] = [];
-    lines.push(`ЗАЯВКА — ${COMPANY} (${CITY})`);
-    lines.push(``);
-    lines.push(`Имя: ${name || "—"}`);
-    lines.push(`Телефон: ${phone || "—"}`);
-    lines.push(`Площадь: ${area ? `${area} м²` : "—"}`);
-
-    if (service === "demo") {
-      lines.push(`Услуга: Демонтаж${demoVariant ? ` — ${demoVariant}` : ""}`);
-    } else if (service === "multi") {
-      lines.push(`Услуга: Нужно несколько`);
-      lines.push(`Выбрано: ${chosenMultiList.length ? chosenMultiList.join(", ") : "ничего"}`);
-    } else {
-      lines.push(`Услуга: ${serviceLabel(service)}`);
-    }
-
-    lines.push(`Комментарий: ${comment || "—"}`);
-
-    if (estimate) {
-      lines.push(`Ориентир: ${rub(estimate.min)}–${rub(estimate.max)} ₽`);
-    } else {
-      lines.push(`Ориентир: уточним после заявки`);
-    }
-
-    lines.push(``);
-    lines.push(`Можно ответить сюда.`);
-    return lines.join("\n");
-  }
-
-  function buildCallbackText() {
-    const lines: string[] = [];
-    lines.push(`ЗАЯВКА — Заказать звонок (${COMPANY}, ${CITY})`);
-    lines.push(``);
-    lines.push(`Имя: ${name || "—"}`);
-    lines.push(`Телефон: ${phone || "—"}`);
-    lines.push(`Когда удобно: ${callbackWhen || "—"}`);
-    lines.push(`Комментарий: ${comment || "—"}`);
-    lines.push(``);
-    lines.push(`Перезвоните, пожалуйста.`);
-    return lines.join("\n");
-  }
-
-  function openTelegram(manager: 1 | 2, text: string) {
-    const login = manager === 1 ? TG_MANAGER_1 : TG_MANAGER_2;
-    const url = `https://t.me/${login}?text=${encodeURIComponent(text)}`;
-    window.open(url, "_blank", "noopener,noreferrer");
-    setToast("Открылся чат — нажми «Отправить».");
-  }
-
-  function openWhatsApp(text: string) {
-    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
-    window.open(url, "_blank", "noopener,noreferrer");
-    setToast("Открылся WhatsApp — нажми «Отправить».");
-  }
-
-  function openVK() {
-    window.open(VK_LINK, "_blank", "noopener,noreferrer");
-    setToast("Открылся VK — напиши нам, и мы уточним детали.");
-  }
-
-  function onChooseService(k: ServiceKey) {
-    if (k === "demo") {
-      setService("demo");
-      setDemoOpen(true);
-      return;
-    }
-    if (k === "multi") {
-      setService("multi");
-      setMultiOpen(true);
-      return;
-    }
-    setService(k);
-    setDemoVariant("");
-  }
-
-  // FAQ / Reviews
-  const faqs = [
-    {
-      q: "Сколько стоит и как вы считаете цену?",
-      a: "Покажем ориентир на сайте, а точную сумму — после уточнения объёма и материалов. Смета фиксируется до начала работ.",
-    },
-    {
-      q: "Вы работаете аккуратно? Что с мусором и пылью?",
-      a: "Да. Накрываем зоны, защищаем поверхности, выносим и вывозим мусор. Сдаём объект чисто.",
-    },
-    {
-      q: "Как быстро можете приехать?",
-      a: "Часто — в день обращения или на ближайшую дату. Напиши/позвони — скажем точное окно по СПб.",
-    },
-    {
-      q: "Даете ли вы гарантию?",
-      a: "Гарантируем аккуратность выполнения и соблюдение оговорённых работ. Все условия фиксируем заранее.",
-    },
-    {
-      q: "Можно ли сделать несколько услуг сразу?",
-      a: "Да. Выбери «Нужно несколько» — отметь варианты, и мы соберём комплексную смету.",
-    },
-  ];
-  const [faqOpen, setFaqOpen] = useState<number | null>(0);
-
-  const reviews = [
-    {
-      name: "Алексей, СПб",
-      text: "Демонтаж сделали аккуратно и быстро. Всё вынесли, после работ чисто. Смета без сюрпризов.",
-    },
-    {
-      name: "Марина, СПб",
-      text: "Потолки сделали ровно, красиво. Ребята пунктуальные, всё согласовали заранее.",
-    },
-    {
-      name: "Игорь, СПб",
-      text: "Косметический ремонт — чётко по срокам. Нормальная коммуникация, результатом доволен.",
-    },
-  ];
+  const toggleService = (k: ServiceKey) => {
+    setSelected((prev) => {
+      if (prev.includes(k)) {
+        const next = prev.filter((x) => x !== k);
+        return next.length ? next : prev; // не даем снять всё
+      }
+      return [...prev, k];
+    });
+  };
 
   return (
     <>
@@ -222,85 +227,78 @@ export default function Page() {
       <header className="topbar" id="home">
         <div className="container">
           <div className="nav">
-            <div className="navTop">
-              <div className="brand">
-                <div className="logoBox">
-                  <Image
-                    src="/logo-shield.png"
-                    alt="ГОРОД СТРОЙ"
-                    width={64}
-                    height={64}
-                    className="logoImg"
-                    priority
-                  />
-                </div>
-
-                <div>
-                  <div className="brandTitle">{COMPANY}</div>
-                  <div className="brandSub">{TAGLINE}</div>
-                </div>
+            {/* ЛЕВО: бренд */}
+            <div className="brand">
+              <div className="logoBox">
+                <Image
+                  src="/logo-shield.png"
+                  alt="ГОРОД СТРОЙ"
+                  width={56}
+                  height={56}
+                  className="logoImg"
+                  priority
+                />
               </div>
 
-              <button
-                type="button"
-                className={`burger ${menuOpen ? "open" : ""}`}
-                aria-label="Открыть меню"
-                aria-expanded={menuOpen}
-                onClick={() => setMenuOpen((v) => !v)}
-              >
-                <span />
-                <span />
-                <span />
-              </button>
+              <div className="brandText">
+                <div className="brandTitle">{COMPANY}</div>
+                <div className="brandSub">{TAGLINE}</div>
+              </div>
             </div>
 
-            <div className={`navDrop ${menuOpen ? "open" : ""}`}>
-              <div className="navLinks">
-                <a className="navLink" href="#home" onClick={() => setMenuOpen(false)}>
-                  Главная
-                </a>
-                <a className="navLink" href="#works" onClick={() => setMenuOpen(false)}>
-                  Наши работы
-                </a>
-                <a className="navLink" href="#services" onClick={() => setMenuOpen(false)}>
-                  Услуги
-                </a>
-                <a className="navLink" href="#about" onClick={() => setMenuOpen(false)}>
-                  О компании
-                </a>
-                <a className="navLink" href="#reviews" onClick={() => setMenuOpen(false)}>
-                  Отзывы
-                </a>
-                <a className="navLink" href="#faq" onClick={() => setMenuOpen(false)}>
-                  Вопросы
-                </a>
-                <a className="navLink" href="#contacts" onClick={() => setMenuOpen(false)}>
-                  Контакты
-                </a>
+            {/* ЦЕНТР: меню (ПК) */}
+            <nav className="navLinks">
+              <a className="navLink" href="#home">Главная</a>
+              <a className="navLink" href="#works">Наши работы</a>
+              <a className="navLink" href="#services">Услуги</a>
+              <a className="navLink" href="#about">О компании</a>
+              <a className="navLink" href="#reviews">Отзывы</a>
+              <a className="navLink" href="#faq">Вопросы</a>
+              <a className="navLink" href="#contacts">Контакты</a>
+            </nav>
+
+            {/* ПРАВО: кнопки столбиком (ПК) */}
+            <div className="actions">
+              <a className="btn btnGold" href="#callback">Заказать звонок</a>
+              <a className="btn btnGold" href="#calc">Рассчитать стоимость</a>
+              <a className="btn" href={tg1} target="_blank" rel="noreferrer">Telegram</a>
+              <a className="btn" href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noreferrer">WhatsApp</a>
+              <a className="btn" href={`tel:${PHONE_TEL}`}>Позвонить</a>
+            </div>
+
+            {/* БУРГЕР: только мобилка */}
+            <button
+              className="burger"
+              type="button"
+              aria-label="Открыть меню"
+              onClick={() => setMobileMenu((v) => !v)}
+            >
+              <span />
+              <span />
+              <span />
+            </button>
+          </div>
+
+          {/* МОБИЛЬНОЕ МЕНЮ */}
+          <div className={`mobileMenu ${mobileMenu ? "open" : ""}`}>
+            <div className="mobileMenuInner">
+              <div className="mobileMenuGrid">
+                <a className="mLink" href="#home" onClick={() => setMobileMenu(false)}>Главная</a>
+                <a className="mLink" href="#works" onClick={() => setMobileMenu(false)}>Наши работы</a>
+                <a className="mLink" href="#services" onClick={() => setMobileMenu(false)}>Услуги</a>
+                <a className="mLink" href="#about" onClick={() => setMobileMenu(false)}>О компании</a>
+                <a className="mLink" href="#reviews" onClick={() => setMobileMenu(false)}>Отзывы</a>
+                <a className="mLink" href="#faq" onClick={() => setMobileMenu(false)}>Вопросы</a>
+                <a className="mLink" href="#contacts" onClick={() => setMobileMenu(false)}>Контакты</a>
               </div>
 
-              <div className="actions">
-                <a className="btn btnGold" href="#callback" onClick={() => setMenuOpen(false)}>
-                  Заказать звонок
-                </a>
-                <a className="btn" href="#calc" onClick={() => setMenuOpen(false)}>
-                  Рассчитать стоимость
-                </a>
-                <a className="btn" href={tg1} target="_blank" rel="noreferrer" onClick={() => setMenuOpen(false)}>
-                  Telegram
-                </a>
-                <a
-                  className="btn"
-                  href={`https://wa.me/${WHATSAPP_NUMBER}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={() => setMenuOpen(false)}
-                >
-                  WhatsApp
-                </a>
-                <a className="btn" href={`tel:${PHONE_TEL}`} onClick={() => setMenuOpen(false)}>
-                  Позвонить
-                </a>
+              <div className="mobileActions">
+                <a className="btn btnGold" href="#callback" onClick={() => setMobileMenu(false)}>Заказать звонок</a>
+                <a className="btn btnGold" href="#calc" onClick={() => setMobileMenu(false)}>Рассчитать стоимость</a>
+                <a className="btn" href={tg1} target="_blank" rel="noreferrer">Telegram</a>
+                <a className="btn" href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noreferrer">WhatsApp</a>
+                <a className="btn" href={vkLink} target="_blank" rel="noreferrer">VK</a>
+                <a className="btn" href={`tel:${PHONE_TEL}`}>Позвонить</a>
               </div>
             </div>
           </div>
@@ -309,499 +307,252 @@ export default function Page() {
 
       <main>
         {/* HERO */}
-        <section className="container hero">
-          <div className="card heroCard">
-            <div className="kicker">РАБОТАЕМ ПО {CITY.toUpperCase()}</div>
-            <div className="heroTitle">
-              Делаем ремонт и потолки <span>аккуратно и в срок.</span>
-            </div>
-            <div className="heroSub">
-              {COMPANY} — косметический ремонт, демонтаж, потолки и вывоз мусора. Прозрачная смета, нормальные сроки,
-              чистота после работ.
-            </div>
+        <section className="hero">
+          <div className="container">
+            <div className="heroGrid">
+              <div className="heroLeft">
+                <h1 className="h1">
+                  Делаем ремонт и работы <span className="gold">аккуратно и в срок.</span>
+                </h1>
+                <p className="lead">
+                  {COMPANY} — косметический ремонт, демонтаж, потолки и вывоз мусора. Прозрачная смета, нормальные сроки, чистота после работ.
+                </p>
 
-            <div className="heroBtns">
-              <a className="btn btnGold" href="#calc">
-                Рассчитать стоимость
-              </a>
-              <a className="btn" href={`tel:${PHONE_TEL}`}>
-                Позвонить: {PHONE_DISPLAY}
-              </a>
-              <a className="btn" href={tg1} target="_blank" rel="noreferrer">
-                Telegram (Менеджер 1)
-              </a>
-            </div>
-
-            {/* WHY — дорого/богато */}
-            <div className="whyLux" id="about">
-              <div className="whyTop">
-                <div className="whyTitle">Почему выбирают нас</div>
-                <div className="whyPill">Смета • Аккуратность • Сроки</div>
-              </div>
-
-              <div className="whyGridLux">
-                <div className="whyItemLux">
-                  <div className="whyNum">01</div>
-                  <div>
-                    <div className="whyHead">Без скрытых доплат</div>
-                    <div className="whyText">Согласуем объём и цену заранее — без сюрпризов.</div>
-                  </div>
-                </div>
-
-                <div className="whyItemLux">
-                  <div className="whyNum">02</div>
-                  <div>
-                    <div className="whyHead">Чистота после работ</div>
-                    <div className="whyText">Сдаём объект аккуратно: мусор и пыль — под контролем.</div>
-                  </div>
-                </div>
-
-                <div className="whyItemLux">
-                  <div className="whyNum">03</div>
-                  <div>
-                    <div className="whyHead">Быстрая связь</div>
-                    <div className="whyText">Телефон, Telegram, WhatsApp, VK — как удобно клиенту.</div>
-                  </div>
-                </div>
-
-                <div className="whyItemLux">
-                  <div className="whyNum">04</div>
-                  <div>
-                    <div className="whyHead">Дисциплина и порядок</div>
-                    <div className="whyText">Сроки и качество — это наша репутация.</div>
-                  </div>
+                <div className="heroBtns">
+                  <a className="btn btnGold" href="#calc">Рассчитать стоимость</a>
+                  <a className="btn" href={`tel:${PHONE_TEL}`}>Позвонить: {PHONE_DISPLAY}</a>
+                  <a className="btn" href={tg1} target="_blank" rel="noreferrer">Telegram (Менеджер 1)</a>
                 </div>
               </div>
 
-              <div className="luxStats">
-                <div className="luxStat">
-                  <div className="luxStatTop">Выезд</div>
-                  <div className="luxStatBig">в день обращения</div>
-                </div>
-                <div className="luxStat">
-                  <div className="luxStatTop">Смета</div>
-                  <div className="luxStatBig">до начала работ</div>
-                </div>
-                <div className="luxStat">
-                  <div className="luxStatTop">Сдача</div>
-                  <div className="luxStatBig">объект чистый</div>
+              <div className="heroRight">
+                <div className="infoCard">
+                  <div className="infoTop">РАБОТАЕМ ПО САНКТ-ПЕТЕРБУРГУ</div>
+                  <div className="infoBtns">
+                    <a className="btn btnGold" href="#callback">Заказать звонок</a>
+                    <a className="btn btnGold" href="#calc">Рассчитать стоимость</a>
+                    <a className="btn" href={tg1} target="_blank" rel="noreferrer">Telegram</a>
+                    <a className="btn" href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noreferrer">WhatsApp</a>
+                    <a className="btn" href={`tel:${PHONE_TEL}`}>Позвонить</a>
+                    <a className="btn" href={vkLink} target="_blank" rel="noreferrer">VK</a>
+                    <a className="btn" href={tg2} target="_blank" rel="noreferrer">Менеджер 2</a>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <div className="badgeRow">
-              <div className="badge">Выезд в день обращения</div>
-              <div className="badge">Смета до начала работ</div>
-              <div className="badge">Гарантия аккуратности</div>
-            </div>
-
-            <div className="noticeLine">
-              Телефон: <b>{PHONE_DISPLAY}</b> • Город: <b>{CITY}</b>
-            </div>
-          </div>
-
-          {/* УСЛУГИ справа */}
-          <div className="card" id="services">
-            <div className="kicker">УСЛУГИ</div>
-
-            <div className="serviceStack">
-              {SERVICES.filter((s) => s.key !== "multi").map((s) => (
-                <div key={s.key} className="serviceCard">
-                  <div className="serviceTop">
-                    <div className="serviceName">{s.title}</div>
-                    <div className="serviceMeta">СПб</div>
-                  </div>
-                  <div className="serviceDesc muted">{s.desc}</div>
-                  <div className="serviceBtns">
-                    <a className="btnSm btnGoldSm" href="#calc">
-                      Рассчитать
-                    </a>
-                    <a className="btnSm" href={`tel:${PHONE_TEL}`}>
-                      Позвонить
-                    </a>
-                    <a className="btnSm" href={tg1} target="_blank" rel="noreferrer">
-                      Менеджер 1
-                    </a>
-                  </div>
-                </div>
-              ))}
+            <div className="whyCard">
+              <div className="whyHead">Почему выбирают нас</div>
+              <div className="whyGrid">
+                <div className="whyItem"><span className="pill">01</span><div><div className="whyTitle">Без скрытых доплат</div><div className="whyText">Согласуем объём и цену заранее — без сюрпризов.</div></div></div>
+                <div className="whyItem"><span className="pill">02</span><div><div className="whyTitle">Чистота после работ</div><div className="whyText">Сдаём объект аккуратно: мусор и пыль — под контролем.</div></div></div>
+                <div className="whyItem"><span className="pill">03</span><div><div className="whyTitle">Быстрая связь</div><div className="whyText">Телефон, Telegram, WhatsApp, VK — как удобно клиенту.</div></div></div>
+                <div className="whyItem"><span className="pill">04</span><div><div className="whyTitle">Дисциплина и порядок</div><div className="whyText">Сроки и качество — это наша репутация.</div></div></div>
+              </div>
+              <div className="chips">
+                <span className="chip">Выезд в день обращения</span>
+                <span className="chip">Смета до начала работ</span>
+                <span className="chip">Сдача: объект чистый</span>
+              </div>
+              <div className="lineSmall">Телефон: {PHONE_DISPLAY} • Город: Санкт-Петербург</div>
             </div>
           </div>
         </section>
 
-        {/* WORKS — фото маленькие и НЕ кликаются */}
-        <section className="container section" id="works">
-          <div className="kicker">НАШИ РАБОТЫ</div>
-          <h2>Фото работ</h2>
-          <p className="muted">Небольшие фото в сетке. Клик отключён.</p>
+        {/* WORKS */}
+        <section className="section" id="works">
+          <div className="container">
+            <div className="sectionTitle">Наши работы</div>
 
-          <div className="worksGrid">
-            {[
-              "ceiling-1.jpg",
-              "ceiling-2.jpg",
-              "ceiling-3.jpg",
-              "ceiling-4.jpg",
-              "ceiling-5.jpg",
-              "ceiling-6.jpg",
-              "ceiling-7.jpg",
-              "drywall-1.jpg",
-              "drywall-2.jpg",
-              "drywall-3.jpg",
-              "floor-1.jpg",
-              "floor-2.jpg",
-              "floor-3.jpg",
-              "tile-1.jpg",
-              "tile-2.jpg",
-              "tile-3.jpg",
-              "finish-1.jpg",
-              "finish-2.jpg",
-              "finish-3.jpg",
-            ].map((file, i) => {
-              const src = `/works/${file}`;
-              return (
-                <div key={src} className="workItem" aria-label={`Фото ${i + 1}`}>
-                  <Image src={src} alt={`Работа ${i + 1}`} width={900} height={600} className="workImg" priority={i < 2} />
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* REVIEWS */}
-        <section className="container section" id="reviews">
-          <div className="kicker">ОТЗЫВЫ</div>
-          <h2>Клиенты о нас</h2>
-          <p className="muted">Ниже — примеры отзывов (позже добавим скриншоты/ссылки).</p>
-
-          <div className="grid3" style={{ marginTop: 12 }}>
-            {reviews.map((r) => (
-              <div key={r.name} className="card">
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-                  <b>{r.name}</b>
-                  <div style={{ fontWeight: 900, color: "rgba(255,255,255,.88)" }}>
-                    <span style={{ color: "rgba(214,177,90,1)" }}>★</span> 5.0
-                  </div>
-                </div>
-                <div className="muted" style={{ marginTop: 8, lineHeight: 1.55 }}>
-                  {r.text}
+            {WORKS.map((block) => (
+              <div key={block.title} className="worksBlock">
+                <div className="worksTitle">{block.title}</div>
+                <div className="gallery">
+                  {block.items.map((src) => (
+                    <div key={src} className="photo">
+                      <Image src={src} alt={block.title} fill className="photoImg" sizes="(max-width: 768px) 100vw, 33vw" />
+                    </div>
+                  ))}
                 </div>
               </div>
             ))}
           </div>
         </section>
 
-        {/* CALLBACK — ВЕРНУЛИ НОРМАЛЬНО */}
-        <section className="container section" id="callback">
-          <div className="kicker">ЗАКАЗАТЬ ЗВОНОК</div>
-          <h2>Перезвоним и уточним детали</h2>
-          <p className="muted">Заполни поля и нажми удобный способ связи — откроется приложение с готовым текстом.</p>
-
-          <div className="card" style={{ marginTop: 12 }}>
-            <div className="grid2">
-              <div className="field">
-                <div className="label">Имя</div>
-                <input
-                  className="input"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Как к вам обращаться"
-                />
-              </div>
-
-              <div className="field">
-                <div className="label">Телефон</div>
-                <input
-                  className="input"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="+7 ___ ___-__-__"
-                />
-              </div>
-            </div>
-
-            <div className="grid2" style={{ marginTop: 10 }}>
-              <div className="field">
-                <div className="label">Когда удобно перезвонить</div>
-                <input
-                  className="input"
-                  value={callbackWhen}
-                  onChange={(e) => setCallbackWhen(e.target.value)}
-                  placeholder="Например: сегодня после 18:00"
-                />
-              </div>
-
-              <div className="field">
-                <div className="label">Комментарий</div>
-                <input
-                  className="input"
-                  value={comment}
-                  onChange={(e) => setComment(e.target.value)}
-                  placeholder="Кратко: что нужно сделать"
-                />
-              </div>
-            </div>
-
-            <div className="calcActions">
-              <button className="btn btnGold" type="button" onClick={() => openTelegram(1, buildCallbackText())}>
-                Отправить в Telegram (Менеджер 1)
-              </button>
-              <button className="btn" type="button" onClick={() => openTelegram(2, buildCallbackText())}>
-                Telegram (Менеджер 2)
-              </button>
-              <button className="btn" type="button" onClick={() => openWhatsApp(buildCallbackText())}>
-                Отправить в WhatsApp
-              </button>
-              <button className="btn" type="button" onClick={openVK}>
-                Открыть VK
-              </button>
-              <a className="btn" href={`tel:${PHONE_TEL}`}>
-                Позвонить
-              </a>
-            </div>
-
-            {toast && <div className="notice ok">{toast}</div>}
-          </div>
-        </section>
-
-        {/* CALC — ВЕРНУЛИ ПОЛНОСТЬЮ */}
-        <section className="container section" id="calc">
-          <div className="kicker">РАСЧЁТ</div>
-          <h2>Рассчитать стоимость</h2>
-          <p className="muted">
-            Выберите услугу, укажите площадь — увидите ориентир. Кнопки отправки откроют Telegram/WhatsApp/VK с готовым текстом.
-          </p>
-
-          <div className="card" style={{ marginTop: 12 }}>
-            <div className="label">Что нужно</div>
-
-            <div className="pillGrid">
-              {SERVICES.map((s) => {
-                const active = service === s.key;
-
-                const subtitle =
-                  s.key === "demo" && demoVariant
-                    ? `Выбрано: ${demoVariant}`
-                    : s.key === "multi" && chosenMultiList.length
-                      ? `Выбрано: ${chosenMultiList.join(", ")}`
-                      : s.desc;
-
-                return (
-                  <button
-                    key={s.key}
-                    type="button"
-                    className={`pill ${active ? "active" : ""}`}
-                    onClick={() => onChooseService(s.key)}
-                  >
-                    <div className="pillTitle">{s.title}</div>
-                    <div className="pillDesc">{subtitle}</div>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="grid2" style={{ marginTop: 12 }}>
-              <div className="field">
-                <div className="label">Площадь (м²)</div>
-                <input
-                  className="input"
-                  type="number"
-                  min={1}
-                  value={area}
-                  onChange={(e) => setArea(Number(e.target.value))}
-                />
-              </div>
-
-              <div className="field">
-                <div className="label">Телефон</div>
-                <input
-                  className="input"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="+7 ___ ___-__-__"
-                />
-              </div>
-            </div>
-
-            <div className="grid2" style={{ marginTop: 10 }}>
-              <div className="field">
-                <div className="label">Имя</div>
-                <input
-                  className="input"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Как к вам обращаться"
-                />
-              </div>
-
-              <div className="field">
-                <div className="label">Комментарий</div>
-                <input
-                  className="input"
-                  value={comment}
-                  onChange={(e) => setComment(e.target.value)}
-                  placeholder="Что нужно сделать, объём, сроки"
-                />
-              </div>
-            </div>
-
-            <div className="estimateInline">
-              <div className="estimateLabel">Ориентир:</div>
-              <div className="estimateValue">
-                {estimate ? `${rub(estimate.min)}–${rub(estimate.max)} ₽` : "Выберите услугу — покажем ориентир"}
-              </div>
-            </div>
-
-            <div className="calcActions">
-              <button className="btn btnGold" type="button" onClick={() => openTelegram(1, buildCalcLeadText())}>
-                Отправить в Telegram (Менеджер 1)
-              </button>
-              <button className="btn" type="button" onClick={() => openTelegram(2, buildCalcLeadText())}>
-                Telegram (Менеджер 2)
-              </button>
-              <button className="btn" type="button" onClick={() => openWhatsApp(buildCalcLeadText())}>
-                Отправить в WhatsApp
-              </button>
-              <button className="btn" type="button" onClick={openVK}>
-                Открыть VK
-              </button>
-              <a className="btn" href={`tel:${PHONE_TEL}`}>Позвонить</a>
-            </div>
-
-            {toast && <div className="notice ok">{toast}</div>}
-          </div>
-        </section>
-
-        {/* FAQ */}
-        <section className="container section" id="faq">
-          <div className="kicker">ЧАСТЫЕ ВОПРОСЫ</div>
-          <h2>Отвечаем заранее</h2>
-          <p className="muted">Нажми на вопрос — откроется ответ.</p>
-
-          <div className="faqList">
-            {faqs.map((f, idx) => {
-              const open = faqOpen === idx;
-              return (
-                <div key={f.q} className={`faqItem ${open ? "open" : ""}`}>
-                  <button className="faqQ" onClick={() => setFaqOpen(open ? null : idx)} type="button">
-                    <span>{f.q}</span>
-                    <span className="faqPlus">{open ? "−" : "+"}</span>
-                  </button>
-                  <div className="faqA" style={{ display: open ? "block" : "none" }}>
-                    {f.a}
-                  </div>
+        {/* SERVICES */}
+        <section className="section" id="services">
+          <div className="container">
+            <div className="sectionTitle">Услуги</div>
+            <div className="servicesGrid">
+              {SERVICES.map((s) => (
+                <div key={s.key} className="serviceCard">
+                  <div className="serviceTitle">{s.title}</div>
+                  <div className="serviceDesc">{s.desc}</div>
+                  <div className="serviceMeta">Ориентир: {s.baseMin.toLocaleString("ru-RU")}–{s.baseMax.toLocaleString("ru-RU")} ₽ / {s.unit}</div>
                 </div>
-              );
-            })}
+              ))}
+            </div>
           </div>
         </section>
 
-        {/* CONTACTS */}
-        <section className="container section" id="contacts">
-          <div className="kicker">КОНТАКТЫ</div>
-          <h2>Связаться</h2>
+        {/* CALC */}
+        <section className="section" id="calc">
+          <div className="container">
+            <div className="sectionTitle">Рассчитать стоимость</div>
 
-          <div className="grid3" style={{ marginTop: 12 }}>
-            <div className="card">
-              <b>Телефон</b>
-              <div className="muted" style={{ marginTop: 6 }}>{PHONE_DISPLAY}</div>
-              <div style={{ marginTop: 12 }}>
-                <a className="btn btnGold btnWide" href={`tel:${PHONE_TEL}`}>Позвонить</a>
+            <div className="calcCard">
+              <div className="calcTop">
+                <div className="calcLabel">Нужно несколько</div>
+                <div className="calcPicked">
+                  <span className="calcPickedLabel">Выбрано:</span>{" "}
+                  {selectedServices.map((s) => s.title).join(", ")}
+                </div>
+              </div>
+
+              <div className="calcGrid">
+                {SERVICES.map((s) => {
+                  const active = selected.includes(s.key);
+                  return (
+                    <button
+                      key={s.key}
+                      className={`calcItem ${active ? "active" : ""}`}
+                      type="button"
+                      onClick={() => toggleService(s.key)}
+                    >
+                      <div className="calcItemTitle">{s.title}</div>
+                      <div className="calcItemDesc">{s.desc}</div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="calcInputs">
+                <div className="field">
+                  <div className="fieldLabel">Площадь (м²)</div>
+                  <input
+                    className="input"
+                    type="number"
+                    value={area}
+                    onChange={(e) => setArea(Number(e.target.value))}
+                    min={0}
+                  />
+                </div>
+                <div className="field wide">
+                  <div className="fieldLabel">Комментарий (необязательно)</div>
+                  <input
+                    className="input"
+                    type="text"
+                    value={comment}
+                    onChange={(e) => setComment(e.target.value)}
+                    placeholder="Например: квартира, сколько комнат, срочность"
+                  />
+                </div>
+              </div>
+
+              <div className="calcResult">
+                <div className="calcPrice">
+                  Оценка: <span className="gold">{estimate.min.toLocaleString("ru-RU")} – {estimate.max.toLocaleString("ru-RU")} ₽</span>
+                </div>
+                <div className="calcBtns">
+                  <button className="btn btnGold" type="button" onClick={() => openTelegram(calcText, tg1)}>
+                    Написать в Telegram (Менеджер 1)
+                  </button>
+                  <button className="btn" type="button" onClick={() => openWhatsApp(calcText)}>
+                    Отправить в WhatsApp
+                  </button>
+                  <button className="btn" type="button" onClick={() => openVK(calcText)}>
+                    Открыть VK (текст скопирован)
+                  </button>
+                  <button className="btn" type="button" onClick={() => openTelegram(calcText, tg2)}>
+                    Менеджер 2
+                  </button>
+                </div>
               </div>
             </div>
+          </div>
+        </section>
 
-            <div className="card">
-              <b>Мессенджеры</b>
-              <div className="muted" style={{ marginTop: 6 }}>Telegram / WhatsApp</div>
-              <div className="contactBtns">
-                <a className="btn" href={tg1} target="_blank" rel="noreferrer">Telegram (Менеджер 1)</a>
-                <a className="btn" href={tg2} target="_blank" rel="noreferrer">Telegram (Менеджер 2)</a>
-                <a className="btn" href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noreferrer">WhatsApp</a>
+        {/* CALLBACK */}
+        <section className="section" id="callback">
+          <div className="container">
+            <div className="sectionTitle">Заявка на звонок</div>
+
+            <div className="cbCard">
+              <div className="cbTitle">Перезвоните мне</div>
+              <div className="cbText">
+                Оставь имя и телефон — отправим заявку в Telegram или WhatsApp.
+              </div>
+
+              <div className="cbForm">
+                <div className="field">
+                  <div className="fieldLabel">Имя</div>
+                  <input className="input" value={cbName} onChange={(e) => setCbName(e.target.value)} placeholder="Например: Матвей" />
+                </div>
+                <div className="field">
+                  <div className="fieldLabel">Телефон</div>
+                  <input className="input" value={cbPhone} onChange={(e) => setCbPhone(e.target.value)} placeholder="+7 ..." />
+                </div>
+              </div>
+
+              <div className="cbBtns">
+                <button className="btn btnGold" type="button" onClick={() => openTelegram(callbackText, tg1)}>
+                  Отправить в Telegram (Менеджер 1)
+                </button>
+                <button className="btn" type="button" onClick={() => openWhatsApp(callbackText)}>
+                  Отправить в WhatsApp
+                </button>
+                <button className="btn" type="button" onClick={() => openVK(callbackText)}>
+                  Открыть VK (текст скопирован)
+                </button>
               </div>
             </div>
+          </div>
+        </section>
 
-            <div className="card">
-              <b>VK</b>
-              <div className="muted" style={{ marginTop: 6 }}>Можно написать в VK</div>
-              <div style={{ marginTop: 12 }}>
-                <a className="btn btnWide" href={VK_LINK} target="_blank" rel="noreferrer">Открыть VK</a>
-              </div>
+        {/* ABOUT / REVIEWS / FAQ / CONTACTS (заглушки, чтобы ссылки работали) */}
+        <section className="section" id="about">
+          <div className="container">
+            <div className="sectionTitle">О компании</div>
+            <div className="cardText">
+              Коротко о подходе: смета заранее, аккуратность, сроки, чистота. (Если хочешь — напишу продающий текст).
+            </div>
+          </div>
+        </section>
+
+        <section className="section" id="reviews">
+          <div className="container">
+            <div className="sectionTitle">Отзывы</div>
+            <div className="cardText">Добавим отзывы — скажи сколько и откуда (скрин/текст).</div>
+          </div>
+        </section>
+
+        <section className="section" id="faq">
+          <div className="container">
+            <div className="sectionTitle">Вопросы</div>
+            <div className="cardText">Добавим FAQ — скажи самые частые вопросы клиентов.</div>
+          </div>
+        </section>
+
+        <section className="section" id="contacts">
+          <div className="container">
+            <div className="sectionTitle">Контакты</div>
+            <div className="contactsGrid">
+              <a className="contactBtn" href={`tel:${PHONE_TEL}`}>Позвонить: {PHONE_DISPLAY}</a>
+              <a className="contactBtn" href={tg1} target="_blank" rel="noreferrer">Telegram</a>
+              <a className="contactBtn" href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noreferrer">WhatsApp</a>
+              <a className="contactBtn" href={vkLink} target="_blank" rel="noreferrer">VK</a>
             </div>
           </div>
         </section>
 
         <footer className="footer">
-          <div className="container">© {new Date().getFullYear()} {COMPANY} • {CITY}</div>
+          <div className="container">
+            <div className="footerInner">
+              <div>© {new Date().getFullYear()} {COMPANY}</div>
+              <div className="muted">Санкт-Петербург • {PHONE_DISPLAY}</div>
+            </div>
+          </div>
         </footer>
-
-        {/* MODAL — Демонтаж варианты */}
-        {demoOpen && (
-          <div className="modalOverlay" role="dialog" aria-modal="true">
-            <div className="modal">
-              <div className="modalTop">
-                <div>
-                  <div className="modalTitle">Выберите тип демонтажа</div>
-                  <div className="muted">Чтобы точнее посчитать ориентир.</div>
-                </div>
-                <button className="iconBtn" onClick={() => setDemoOpen(false)} aria-label="Закрыть">✕</button>
-              </div>
-
-              <div className="modalGrid">
-                {(["Демонтаж стен", "Демонтаж квартиры", "Демонтаж фундамента"] as const).map((v) => (
-                  <button
-                    key={v}
-                    type="button"
-                    className={`modalPick ${demoVariant === v ? "active" : ""}`}
-                    onClick={() => setDemoVariant(v)}
-                  >
-                    <div className="modalPickTitle">{v}</div>
-                    <div className="modalPickDesc">Уточним объём и быстро дадим смету</div>
-                  </button>
-                ))}
-              </div>
-
-              <div className="modalBottom">
-                <div className="muted">Выбрано: <b>{demoVariant || "не выбрано"}</b></div>
-                <button className="btn btnGold" onClick={() => setDemoOpen(false)}>Готово</button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* MODAL — Несколько услуг */}
-        {multiOpen && (
-          <div className="modalOverlay" role="dialog" aria-modal="true">
-            <div className="modal">
-              <div className="modalTop">
-                <div>
-                  <div className="modalTitle">Выберите несколько услуг</div>
-                  <div className="muted">Это поможет собрать смету точнее.</div>
-                </div>
-                <button className="iconBtn" onClick={() => setMultiOpen(false)} aria-label="Закрыть">✕</button>
-              </div>
-
-              <div className="modalGrid">
-                {(["repair", "demo", "ceilings", "trash"] as const).map((k) => (
-                  <label key={k} className="checkCard">
-                    <input
-                      type="checkbox"
-                      checked={multiPick[k]}
-                      onChange={(e) => setMultiPick({ ...multiPick, [k]: e.target.checked })}
-                    />
-                    <div>
-                      <div className="checkTitle">{serviceLabel(k)}</div>
-                      <div className="checkDesc">{SERVICES.find((s) => s.key === k)?.desc}</div>
-                    </div>
-                  </label>
-                ))}
-              </div>
-
-              <div className="modalBottom">
-                <div className="muted">Выбрано: <b>{chosenMultiList.length ? chosenMultiList.join(", ") : "ничего"}</b></div>
-                <button className="btn btnGold" onClick={() => setMultiOpen(false)}>Готово</button>
-              </div>
-            </div>
-          </div>
-        )}
       </main>
     </>
   );
