@@ -41,9 +41,9 @@ h2{margin:10px 0 0; font-size:32px; line-height:1.08}
 .brand{display:flex; align-items:center; gap:12px; min-width:260px}
 
 .logoBox{
-  width:76px;
-  height:76px;
-  border-radius:18px;
+  width:64px;
+  height:64px;
+  border-radius:0;
   overflow:hidden;
   display:flex;
   align-items:center;
@@ -54,7 +54,7 @@ h2{margin:10px 0 0; font-size:32px; line-height:1.08}
   height:100%;
   object-fit:contain;
   padding:0;
-  transform: scale(1.12);
+  transform: none;
   filter: drop-shadow(0 0 8px rgba(255,215,120,0.35));
 }
 
@@ -247,21 +247,6 @@ h2{margin:10px 0 0; font-size:32px; line-height:1.08}
 .whyHead{font-weight:900; font-size:13px}
 .whyText{margin-top:6px; color: rgba(255,255,255,.74); font-size:12.5px; line-height:1.45}
 
-.luxStats{
-  margin-top:12px;
-  display:grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap:10px;
-}
-.luxStat{
-  border-radius:16px;
-  border:1px solid rgba(255,255,255,.12);
-  background: rgba(255,255,255,.04);
-  padding:12px;
-}
-.luxStatTop{font-size:12px; color: rgba(255,255,255,.70)}
-.luxStatBig{margin-top:6px; font-weight:900}
-
 /* Steps */
 .stepsBlock{
   margin-top:14px;
@@ -303,7 +288,22 @@ h2{margin:10px 0 0; font-size:32px; line-height:1.08}
 }
 .stepText{font-weight:900; font-size:12.5px; color: rgba(255,255,255,.9); line-height:1.35}
 
-/* Services */
+.luxStats{
+  margin-top:12px;
+  display:grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap:10px;
+}
+.luxStat{
+  border-radius:16px;
+  border:1px solid rgba(255,255,255,.12);
+  background: rgba(255,255,255,.04);
+  padding:12px;
+}
+.luxStatTop{font-size:12px; color: rgba(255,255,255,.70)}
+.luxStatBig{margin-top:6px; font-weight:900}
+
+/* Services right */
 .serviceStack{margin-top:12px; display:grid; gap:12px}
 .serviceCard{
   border-radius:16px;
@@ -313,7 +313,7 @@ h2{margin:10px 0 0; font-size:32px; line-height:1.08}
 }
 .serviceTop{display:flex; align-items:flex-end; justify-content:space-between; gap:12px}
 .serviceName{font-weight:900}
-serviceMeta{font-size:12px; color: rgba(255,255,255,.70)}
+.serviceMeta{font-size:12px; color: rgba(255,255,255,.70)}
 .serviceDesc{margin-top:8px; font-size:13px; line-height:1.45}
 .serviceBtns{margin-top:12px; display:flex; gap:10px; flex-wrap:wrap}
 
@@ -351,7 +351,7 @@ serviceMeta{font-size:12px; color: rgba(255,255,255,.70)}
 .input::placeholder{color: rgba(255,255,255,.45)}
 .input:focus{border-color: rgba(214,177,90,.55)}
 
-/* Calc pills */
+/* Calc services pills */
 .pillGrid{
   margin-top:10px;
   display:grid;
@@ -374,8 +374,8 @@ serviceMeta{font-size:12px; color: rgba(255,255,255,.70)}
   background: linear-gradient(180deg, rgba(214,177,90,.18), rgba(255,255,255,.04));
   box-shadow: 0 18px 40px rgba(214,177,90,.10);
 }
-.pillTitle{font-weight:900; color:#ffffff;}
-.pillDesc{margin-top:6px; font-size:12px; color:#ffffff; line-height:1.35;}
+.pillTitle{font-weight:900}
+.pillDesc{margin-top:6px; font-size:12px; color: rgba(255,255,255,.72); line-height:1.35}
 
 .grid3{margin-top:0; display:grid; grid-template-columns: repeat(3, 1fr); gap:12px}
 .grid2{display:grid; grid-template-columns: 1fr 1fr; gap:10px}
@@ -404,7 +404,7 @@ serviceMeta{font-size:12px; color: rgba(255,255,255,.70)}
 .notice.ok{border-color: rgba(80, 200, 120, .45)}
 .notice.err{border-color: rgba(255, 90, 90, .45)}
 
-/* WORKS */
+/* WORKS: маленькие фото */
 .worksGrid{
   margin-top:14px;
   display:grid;
@@ -424,8 +424,6 @@ serviceMeta{font-size:12px; color: rgba(255,255,255,.70)}
   object-fit:cover;
   display:block;
   transition: transform .25s ease;
-  pointer-events:none;
-  user-select:none;
 }
 .workItem:hover .workImg{transform: scale(1.04)}
 
@@ -616,6 +614,9 @@ serviceMeta{font-size:12px; color: rgba(255,255,255,.70)}
   .navDesktop{display:none;}
   .actionsDesktop{display:none;}
   .burger{display:flex;}
+  .burger{order:-1;}
+  .brand{order:0;}
+  .navRow{gap:10px;}
 
   .navLinks{
     display:flex;
