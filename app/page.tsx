@@ -46,7 +46,7 @@ export default function Page() {
   const tg1 = useMemo(() => `https://t.me/${TG_MANAGER_1}`, []);
   const tg2 = useMemo(() => `https://t.me/${TG_MANAGER_2}`, []);
 
-  // MENU (бургер)
+  // MOBILE MENU
   const [menuOpen, setMenuOpen] = useState(false);
 
   // CALC
@@ -69,7 +69,7 @@ export default function Page() {
   const [phone, setPhone] = useState("");
   const [comment, setComment] = useState("");
 
-  // CALLBACK
+  // CALLBACK (заказать звонок)
   const [callbackWhen, setCallbackWhen] = useState("");
 
   const [toast, setToast] = useState<string>("");
@@ -119,8 +119,11 @@ export default function Page() {
 
     lines.push(`Комментарий: ${comment || "—"}`);
 
-    if (estimate) lines.push(`Ориентир: ${rub(estimate.min)}–${rub(estimate.max)} ₽`);
-    else lines.push(`Ориентир: уточним после заявки`);
+    if (estimate) {
+      lines.push(`Ориентир: ${rub(estimate.min)}–${rub(estimate.max)} ₽`);
+    } else {
+      lines.push(`Ориентир: уточним после заявки`);
+    }
 
     lines.push(``);
     lines.push(`Можно ответить сюда.`);
@@ -173,6 +176,7 @@ export default function Page() {
     setDemoVariant("");
   }
 
+  // FAQ / Reviews
   const faqs = [
     {
       q: "Сколько стоит и как вы считаете цену?",
@@ -217,15 +221,15 @@ export default function Page() {
       {/* HEADER */}
       <header className="topbar" id="home">
         <div className="container">
-          <div className="nav navV2">
-            <div className="navRow">
+          <div className="nav">
+            <div className="navTop">
               <div className="brand">
                 <div className="logoBox">
                   <Image
                     src="/logo-shield.png"
                     alt="ГОРОД СТРОЙ"
-                    width={72}
-                    height={72}
+                    width={64}
+                    height={64}
                     className="logoImg"
                     priority
                   />
@@ -237,34 +241,6 @@ export default function Page() {
                 </div>
               </div>
 
-              {/* DESKTOP LINKS */}
-              <div className="navLinks navDesktop">
-                <a className="navLink" href="#home">Главная</a>
-                <a className="navLink" href="#works">Наши работы</a>
-                <a className="navLink" href="#services">Услуги</a>
-                <a className="navLink" href="#about">О компании</a>
-                <a className="navLink" href="#reviews">Отзывы</a>
-                <a className="navLink" href="#faq">Вопросы</a>
-                <a className="navLink" href="#contacts">Контакты</a>
-              </div>
-
-              {/* DESKTOP ACTIONS */}
-              <div className="actions actionsDesktop">
-                <a className="btn btnGold" href="#callback">Заказать звонок</a>
-                <a className="btn btnGold" href="#calc">Рассчитать стоимость</a>
-                <a className="btn" href={tg1} target="_blank" rel="noreferrer">Telegram</a>
-                <a
-                  className="btn"
-                  href={`https://wa.me/${WHATSAPP_NUMBER}`}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  WhatsApp
-                </a>
-                <a className="btn" href={`tel:${PHONE_TEL}`}>Позвонить</a>
-              </div>
-
-              {/* BURGER (MOBILE) */}
               <button
                 type="button"
                 className={`burger ${menuOpen ? "open" : ""}`}
@@ -278,21 +254,38 @@ export default function Page() {
               </button>
             </div>
 
-            {/* MOBILE DROPDOWN */}
             <div className={`navDrop ${menuOpen ? "open" : ""}`}>
               <div className="navLinks">
-                <a className="navLink" href="#home" onClick={() => setMenuOpen(false)}>Главная</a>
-                <a className="navLink" href="#works" onClick={() => setMenuOpen(false)}>Наши работы</a>
-                <a className="navLink" href="#services" onClick={() => setMenuOpen(false)}>Услуги</a>
-                <a className="navLink" href="#about" onClick={() => setMenuOpen(false)}>О компании</a>
-                <a className="navLink" href="#reviews" onClick={() => setMenuOpen(false)}>Отзывы</a>
-                <a className="navLink" href="#faq" onClick={() => setMenuOpen(false)}>Вопросы</a>
-                <a className="navLink" href="#contacts" onClick={() => setMenuOpen(false)}>Контакты</a>
+                <a className="navLink" href="#home" onClick={() => setMenuOpen(false)}>
+                  Главная
+                </a>
+                <a className="navLink" href="#works" onClick={() => setMenuOpen(false)}>
+                  Наши работы
+                </a>
+                <a className="navLink" href="#services" onClick={() => setMenuOpen(false)}>
+                  Услуги
+                </a>
+                <a className="navLink" href="#about" onClick={() => setMenuOpen(false)}>
+                  О компании
+                </a>
+                <a className="navLink" href="#reviews" onClick={() => setMenuOpen(false)}>
+                  Отзывы
+                </a>
+                <a className="navLink" href="#faq" onClick={() => setMenuOpen(false)}>
+                  Вопросы
+                </a>
+                <a className="navLink" href="#contacts" onClick={() => setMenuOpen(false)}>
+                  Контакты
+                </a>
               </div>
 
               <div className="actions">
-                <a className="btn btnGold" href="#callback" onClick={() => setMenuOpen(false)}>Заказать звонок</a>
-                <a className="btn btnGold" href="#calc" onClick={() => setMenuOpen(false)}>Рассчитать стоимость</a>
+                <a className="btn btnGold" href="#callback" onClick={() => setMenuOpen(false)}>
+                  Заказать звонок
+                </a>
+                <a className="btn" href="#calc" onClick={() => setMenuOpen(false)}>
+                  Рассчитать стоимость
+                </a>
                 <a className="btn" href={tg1} target="_blank" rel="noreferrer" onClick={() => setMenuOpen(false)}>
                   Telegram
                 </a>
@@ -328,9 +321,15 @@ export default function Page() {
             </div>
 
             <div className="heroBtns">
-              <a className="btn btnGold" href="#calc">Рассчитать стоимость</a>
-              <a className="btn" href={`tel:${PHONE_TEL}`}>Позвонить: {PHONE_DISPLAY}</a>
-              <a className="btn" href={tg1} target="_blank" rel="noreferrer">Telegram (Менеджер 1)</a>
+              <a className="btn btnGold" href="#calc">
+                Рассчитать стоимость
+              </a>
+              <a className="btn" href={`tel:${PHONE_TEL}`}>
+                Позвонить: {PHONE_DISPLAY}
+              </a>
+              <a className="btn" href={tg1} target="_blank" rel="noreferrer">
+                Telegram (Менеджер 1)
+              </a>
             </div>
 
             {/* WHY — дорого/богато */}
@@ -401,7 +400,7 @@ export default function Page() {
             </div>
           </div>
 
-          {/* SERVICES */}
+          {/* УСЛУГИ справа */}
           <div className="card" id="services">
             <div className="kicker">УСЛУГИ</div>
 
@@ -414,9 +413,15 @@ export default function Page() {
                   </div>
                   <div className="serviceDesc muted">{s.desc}</div>
                   <div className="serviceBtns">
-                    <a className="btnSm btnGoldSm" href="#calc">Рассчитать</a>
-                    <a className="btnSm" href={`tel:${PHONE_TEL}`}>Позвонить</a>
-                    <a className="btnSm" href={tg1} target="_blank" rel="noreferrer">Менеджер 1</a>
+                    <a className="btnSm btnGoldSm" href="#calc">
+                      Рассчитать
+                    </a>
+                    <a className="btnSm" href={`tel:${PHONE_TEL}`}>
+                      Позвонить
+                    </a>
+                    <a className="btnSm" href={tg1} target="_blank" rel="noreferrer">
+                      Менеджер 1
+                    </a>
                   </div>
                 </div>
               ))}
@@ -424,7 +429,7 @@ export default function Page() {
           </div>
         </section>
 
-        {/* WORKS */}
+        {/* WORKS — фото маленькие и НЕ кликаются */}
         <section className="container section" id="works">
           <div className="kicker">НАШИ РАБОТЫ</div>
           <h2>Фото работ</h2>
@@ -455,14 +460,7 @@ export default function Page() {
               const src = `/works/${file}`;
               return (
                 <div key={src} className="workItem" aria-label={`Фото ${i + 1}`}>
-                  <Image
-                    src={src}
-                    alt={`Работа ${i + 1}`}
-                    width={900}
-                    height={600}
-                    className="workImg"
-                    priority={i < 2}
-                  />
+                  <Image src={src} alt={`Работа ${i + 1}`} width={900} height={600} className="workImg" priority={i < 2} />
                 </div>
               );
             })}
@@ -492,7 +490,7 @@ export default function Page() {
           </div>
         </section>
 
-        {/* CALLBACK */}
+        {/* CALLBACK — ВЕРНУЛИ НОРМАЛЬНО */}
         <section className="container section" id="callback">
           <div className="kicker">ЗАКАЗАТЬ ЗВОНОК</div>
           <h2>Перезвоним и уточним детали</h2>
@@ -565,7 +563,7 @@ export default function Page() {
           </div>
         </section>
 
-        {/* CALC */}
+        {/* CALC — ВЕРНУЛИ ПОЛНОСТЬЮ */}
         <section className="container section" id="calc">
           <div className="kicker">РАСЧЁТ</div>
           <h2>Рассчитать стоимость</h2>
@@ -735,7 +733,7 @@ export default function Page() {
           <div className="container">© {new Date().getFullYear()} {COMPANY} • {CITY}</div>
         </footer>
 
-        {/* MODAL — Демонтаж */}
+        {/* MODAL — Демонтаж варианты */}
         {demoOpen && (
           <div className="modalOverlay" role="dialog" aria-modal="true">
             <div className="modal">
