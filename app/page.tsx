@@ -26,7 +26,7 @@ const SERVICES: Array<{ key: ServiceKey; title: string; desc: string }> = [
   { key: "tile", title: "Укладка плитки", desc: "Стены, пол, санузлы — аккуратно и ровно" },
   { key: "finish", title: "Отделочные работы", desc: "Обои, декоративная штукатурка, покраска, шпатлёвка" },
   { key: "drywall", title: "Монтаж гипсокартона", desc: "Стены, перегородки, потолки" },
-  { key: "demo", title: "Демонтаж", desc: "Аккуратно снимаем, выносим, готовим объект" },
+  { key: "demo", title: "Демонтаж", desc: "Аккуратно снимаем, выносим, готовим объет" },
   { key: "ceilings", title: "Потолки", desc: "Грильято/Армстронг/натяжные — под задачу" },
   { key: "trash", title: "Вывоз мусора", desc: "Погрузка и вывоз, быстро освобождаем" },
   { key: "multi", title: "Нужно несколько", desc: "Смешанная задача — подберём решение" },
@@ -473,7 +473,13 @@ export default function Page() {
                 <div className="whyPill">Этапы</div>
               </div>
               <div className="stepsGrid">
-                {["Заявка", "Замер/консультация", "Смета", "Работа", "Приёмка"].map((step, index) => (
+                {[
+                  "Заявка",
+                  "Замер/консультация",
+                  "Смета",
+                  "Работа",
+                  "Приёмка",
+                ].map((step, index) => (
                   <div key={step} className="stepCard">
                     <div className="stepNum">{String(index + 1).padStart(2, "0")}</div>
                     <div className="stepText">{step}</div>
