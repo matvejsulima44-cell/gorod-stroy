@@ -48,9 +48,6 @@ h2{margin:10px 0 0; font-size:32px; line-height:1.08}
   display:flex;
   align-items:center;
   justify-content:center;
-  border:1px solid rgba(255,255,255,.14);
-  background: rgba(255,255,255,.06);
-  box-shadow: 0 12px 30px rgba(0,0,0,.26);
 }
 .logoImg{
   width:100%;
@@ -316,7 +313,7 @@ h2{margin:10px 0 0; font-size:32px; line-height:1.08}
 }
 .serviceTop{display:flex; align-items:flex-end; justify-content:space-between; gap:12px}
 .serviceName{font-weight:900}
-.serviceMeta{font-size:12px; color: rgba(255,255,255,.70)}
+serviceMeta{font-size:12px; color: rgba(255,255,255,.70)}
 .serviceDesc{margin-top:8px; font-size:13px; line-height:1.45}
 .serviceBtns{margin-top:12px; display:flex; gap:10px; flex-wrap:wrap}
 
