@@ -10,7 +10,6 @@ const TAGLINE = "Косметический ремонт • Демонтаж �
 const PHONE_DISPLAY = "+7 911 188-86-36";
 const PHONE_TEL = "+79111888636";
 
-// Куда писать
 const TG_MANAGER_1 = "nobot8";
 const TG_MANAGER_2 = "MANAGER_STREET_STYLE";
 
@@ -43,54 +42,14 @@ function serviceLabel(key: ServiceKey) {
   return SERVICES.find((x) => x.key === key)?.title ?? key;
 }
 
-const WORKS = [
-  {
-    key: "ceilings",
-    title: "Потолки",
-    hint: "Примеры потолков (сеткой, без клика)",
-    files: [
-      "ceiling-1.jpg",
-      "ceiling-2.jpg",
-      "ceiling-3.jpg",
-      "ceiling-4.jpg",
-      "ceiling-5.jpg",
-      "ceiling-6.jpg",
-      "ceiling-7.jpg",
-    ],
-  },
-  {
-    key: "drywall",
-    title: "Гипсокартон и перегородки",
-    hint: "Каркас, обшивка, подготовка",
-    files: ["drywall-1.jpg", "drywall-2.jpg", "drywall-3.jpg"],
-  },
-  {
-    key: "floor",
-    title: "Полы",
-    hint: "Укладка покрытий, выравнивание",
-    files: ["floor-1.jpg", "floor-2.jpg", "floor-3.jpg"],
-  },
-  {
-    key: "tile",
-    title: "Плитка / санузел",
-    hint: "Плиточные работы",
-    files: ["tile-1.jpg", "tile-2.jpg", "tile-3.jpg"],
-  },
-  {
-    key: "finish",
-    title: "Финишная отделка",
-    hint: "Готовые помещения и детали",
-    files: ["finish-1.jpg", "finish-2.jpg", "finish-3.jpg"],
-  },
-] as const;
-
 export default function Page() {
   const tg1 = useMemo(() => `https://t.me/${TG_MANAGER_1}`, []);
   const tg2 = useMemo(() => `https://t.me/${TG_MANAGER_2}`, []);
 
-  // ✅ мобильное меню
+  // MOBILE MENU
   const [menuOpen, setMenuOpen] = useState(false);
 
+  // CALC
   const [service, setService] = useState<ServiceKey>("ceilings");
   const [area, setArea] = useState<number>(7);
 
@@ -105,9 +64,13 @@ export default function Page() {
     trash: false,
   });
 
+  // FORM (общие)
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [comment, setComment] = useState("");
+
+  // CALLBACK (заказать звонок)
+  const [callbackWhen, setCallbackWhen] = useState("");
 
   const [toast, setToast] = useState<string>("");
 
@@ -137,7 +100,7 @@ export default function Page() {
     return { min, max };
   }, [area, service, multiPick]);
 
-  function buildLeadText() {
+  function buildCalcLeadText() {
     const lines: string[] = [];
     lines.push(`ЗАЯВКА — ${COMPANY} (${CITY})`);
     lines.push(``);
@@ -164,20 +127,30 @@ export default function Page() {
 
     lines.push(``);
     lines.push(`Можно ответить сюда.`);
-
     return lines.join("\n");
   }
 
-  function openTelegramTo(manager: 1 | 2) {
-    const text = buildLeadText();
+  function buildCallbackText() {
+    const lines: string[] = [];
+    lines.push(`ЗАЯВКА — Заказать звонок (${COMPANY}, ${CITY})`);
+    lines.push(``);
+    lines.push(`Имя: ${name || "—"}`);
+    lines.push(`Телефон: ${phone || "—"}`);
+    lines.push(`Когда удобно: ${callbackWhen || "—"}`);
+    lines.push(`Комментарий: ${comment || "—"}`);
+    lines.push(``);
+    lines.push(`Перезвоните, пожалуйста.`);
+    return lines.join("\n");
+  }
+
+  function openTelegram(manager: 1 | 2, text: string) {
     const login = manager === 1 ? TG_MANAGER_1 : TG_MANAGER_2;
     const url = `https://t.me/${login}?text=${encodeURIComponent(text)}`;
     window.open(url, "_blank", "noopener,noreferrer");
     setToast("Открылся чат — нажми «Отправить».");
   }
 
-  function openWhatsApp() {
-    const text = buildLeadText();
+  function openWhatsApp(text: string) {
     const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
     window.open(url, "_blank", "noopener,noreferrer");
     setToast("Открылся WhatsApp — нажми «Отправить».");
@@ -203,6 +176,7 @@ export default function Page() {
     setDemoVariant("");
   }
 
+  // FAQ / Reviews
   const faqs = [
     {
       q: "Сколько стоит и как вы считаете цену?",
@@ -358,7 +332,7 @@ export default function Page() {
               </a>
             </div>
 
-            {/* ABOUT */}
+            {/* WHY — дорого/богато */}
             <div className="whyLux" id="about">
               <div className="whyTop">
                 <div className="whyTitle">Почему выбирают нас</div>
@@ -426,7 +400,7 @@ export default function Page() {
             </div>
           </div>
 
-          {/* SERVICES */}
+          {/* УСЛУГИ справа */}
           <div className="card" id="services">
             <div className="kicker">УСЛУГИ</div>
 
@@ -455,31 +429,42 @@ export default function Page() {
           </div>
         </section>
 
-        {/* WORKS */}
+        {/* WORKS — фото маленькие и НЕ кликаются */}
         <section className="container section" id="works">
           <div className="kicker">НАШИ РАБОТЫ</div>
           <h2>Фото работ</h2>
-          <p className="muted">Маленькие фото сеткой. Клик отключён.</p>
+          <p className="muted">Небольшие фото в сетке. Клик отключён.</p>
 
-          {WORKS.map((g) => (
-            <div key={g.key} className="worksBlock">
-              <div className="worksHead">
-                <div className="worksTitle">{g.title}</div>
-                <div className="muted worksHint">{g.hint}</div>
-              </div>
-
-              <div className="worksGrid">
-                {g.files.map((file, idx) => {
-                  const src = `/works/${file}`;
-                  return (
-                    <div key={src} className="workItem" aria-label={`${g.title} фото ${idx + 1}`}>
-                      <Image src={src} alt={`${g.title} — фото ${idx + 1}`} width={900} height={600} className="workImg" />
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
+          <div className="worksGrid">
+            {[
+              "ceiling-1.jpg",
+              "ceiling-2.jpg",
+              "ceiling-3.jpg",
+              "ceiling-4.jpg",
+              "ceiling-5.jpg",
+              "ceiling-6.jpg",
+              "ceiling-7.jpg",
+              "drywall-1.jpg",
+              "drywall-2.jpg",
+              "drywall-3.jpg",
+              "floor-1.jpg",
+              "floor-2.jpg",
+              "floor-3.jpg",
+              "tile-1.jpg",
+              "tile-2.jpg",
+              "tile-3.jpg",
+              "finish-1.jpg",
+              "finish-2.jpg",
+              "finish-3.jpg",
+            ].map((file, i) => {
+              const src = `/works/${file}`;
+              return (
+                <div key={src} className="workItem" aria-label={`Фото ${i + 1}`}>
+                  <Image src={src} alt={`Работа ${i + 1}`} width={900} height={600} className="workImg" priority={i < 2} />
+                </div>
+              );
+            })}
+          </div>
         </section>
 
         {/* REVIEWS */}
@@ -491,10 +476,10 @@ export default function Page() {
           <div className="grid3" style={{ marginTop: 12 }}>
             {reviews.map((r) => (
               <div key={r.name} className="card">
-                <div className="reviewTop">
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
                   <b>{r.name}</b>
-                  <div className="reviewRate">
-                    <span className="star">★</span> 5.0
+                  <div style={{ fontWeight: 900, color: "rgba(255,255,255,.88)" }}>
+                    <span style={{ color: "rgba(214,177,90,1)" }}>★</span> 5.0
                   </div>
                 </div>
                 <div className="muted" style={{ marginTop: 8, lineHeight: 1.55 }}>
@@ -505,55 +490,85 @@ export default function Page() {
           </div>
         </section>
 
-        {/* CALLBACK */}
+        {/* CALLBACK — ВЕРНУЛИ НОРМАЛЬНО */}
         <section className="container section" id="callback">
-          <div className="kicker">СВЯЗЬ</div>
-          <h2>Заказать звонок</h2>
-          <p className="muted">Нажми кнопку — откроется телефон или мессенджер.</p>
+          <div className="kicker">ЗАКАЗАТЬ ЗВОНОК</div>
+          <h2>Перезвоним и уточним детали</h2>
+          <p className="muted">Заполни поля и нажми удобный способ связи — откроется приложение с готовым текстом.</p>
 
           <div className="card" style={{ marginTop: 12 }}>
             <div className="grid2">
-              <div className="card">
-                <b>Позвонить прямо сейчас</b>
-                <div className="muted" style={{ marginTop: 8 }}>
-                  {PHONE_DISPLAY}
-                </div>
-                <div style={{ marginTop: 12 }}>
-                  <a className="btn btnGold btnWide" href={`tel:${PHONE_TEL}`}>
-                    Позвонить
-                  </a>
-                </div>
+              <div className="field">
+                <div className="label">Имя</div>
+                <input
+                  className="input"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Как к вам обращаться"
+                />
               </div>
 
-              <div className="card">
-                <b>Написать в мессенджер</b>
-                <div className="muted" style={{ marginTop: 8 }}>
-                  Telegram / WhatsApp
-                </div>
-                <div className="contactBtns">
-                  <button className="btn" type="button" onClick={() => openTelegramTo(1)}>
-                    Telegram (Менеджер 1)
-                  </button>
-                  <button className="btn" type="button" onClick={() => openTelegramTo(2)}>
-                    Telegram (Менеджер 2)
-                  </button>
-                  <button className="btn" type="button" onClick={openWhatsApp}>
-                    WhatsApp
-                  </button>
-                </div>
+              <div className="field">
+                <div className="label">Телефон</div>
+                <input
+                  className="input"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="+7 ___ ___-__-__"
+                />
               </div>
+            </div>
+
+            <div className="grid2" style={{ marginTop: 10 }}>
+              <div className="field">
+                <div className="label">Когда удобно перезвонить</div>
+                <input
+                  className="input"
+                  value={callbackWhen}
+                  onChange={(e) => setCallbackWhen(e.target.value)}
+                  placeholder="Например: сегодня после 18:00"
+                />
+              </div>
+
+              <div className="field">
+                <div className="label">Комментарий</div>
+                <input
+                  className="input"
+                  value={comment}
+                  onChange={(e) => setComment(e.target.value)}
+                  placeholder="Кратко: что нужно сделать"
+                />
+              </div>
+            </div>
+
+            <div className="calcActions">
+              <button className="btn btnGold" type="button" onClick={() => openTelegram(1, buildCallbackText())}>
+                Отправить в Telegram (Менеджер 1)
+              </button>
+              <button className="btn" type="button" onClick={() => openTelegram(2, buildCallbackText())}>
+                Telegram (Менеджер 2)
+              </button>
+              <button className="btn" type="button" onClick={() => openWhatsApp(buildCallbackText())}>
+                Отправить в WhatsApp
+              </button>
+              <button className="btn" type="button" onClick={openVK}>
+                Открыть VK
+              </button>
+              <a className="btn" href={`tel:${PHONE_TEL}`}>
+                Позвонить
+              </a>
             </div>
 
             {toast && <div className="notice ok">{toast}</div>}
           </div>
         </section>
 
-        {/* CALC */}
+        {/* CALC — ВЕРНУЛИ ПОЛНОСТЬЮ */}
         <section className="container section" id="calc">
           <div className="kicker">РАСЧЁТ</div>
           <h2>Рассчитать стоимость</h2>
           <p className="muted">
-            Выберите услугу кнопкой, укажите площадь — увидите ориентир. Кнопки отправки откроют чат с готовым текстом.
+            Выберите услугу, укажите площадь — увидите ориентир. Кнопки отправки откроют Telegram/WhatsApp/VK с готовым текстом.
           </p>
 
           <div className="card" style={{ marginTop: 12 }}>
@@ -562,6 +577,7 @@ export default function Page() {
             <div className="pillGrid">
               {SERVICES.map((s) => {
                 const active = service === s.key;
+
                 const subtitle =
                   s.key === "demo" && demoVariant
                     ? `Выбрано: ${demoVariant}`
@@ -636,21 +652,19 @@ export default function Page() {
             </div>
 
             <div className="calcActions">
-              <button className="btn btnGold" type="button" onClick={() => openTelegramTo(1)}>
+              <button className="btn btnGold" type="button" onClick={() => openTelegram(1, buildCalcLeadText())}>
                 Отправить в Telegram (Менеджер 1)
               </button>
-              <button className="btn" type="button" onClick={() => openTelegramTo(2)}>
+              <button className="btn" type="button" onClick={() => openTelegram(2, buildCalcLeadText())}>
                 Telegram (Менеджер 2)
               </button>
-              <button className="btn" type="button" onClick={openWhatsApp}>
+              <button className="btn" type="button" onClick={() => openWhatsApp(buildCalcLeadText())}>
                 Отправить в WhatsApp
               </button>
               <button className="btn" type="button" onClick={openVK}>
                 Открыть VK
               </button>
-              <a className="btn" href={`tel:${PHONE_TEL}`}>
-                Позвонить
-              </a>
+              <a className="btn" href={`tel:${PHONE_TEL}`}>Позвонить</a>
             </div>
 
             {toast && <div className="notice ok">{toast}</div>}
@@ -689,52 +703,34 @@ export default function Page() {
           <div className="grid3" style={{ marginTop: 12 }}>
             <div className="card">
               <b>Телефон</b>
-              <div className="muted" style={{ marginTop: 6 }}>
-                {PHONE_DISPLAY}
-              </div>
+              <div className="muted" style={{ marginTop: 6 }}>{PHONE_DISPLAY}</div>
               <div style={{ marginTop: 12 }}>
-                <a className="btn btnGold btnWide" href={`tel:${PHONE_TEL}`}>
-                  Позвонить
-                </a>
+                <a className="btn btnGold btnWide" href={`tel:${PHONE_TEL}`}>Позвонить</a>
               </div>
             </div>
 
             <div className="card">
               <b>Мессенджеры</b>
-              <div className="muted" style={{ marginTop: 6 }}>
-                Telegram / WhatsApp
-              </div>
+              <div className="muted" style={{ marginTop: 6 }}>Telegram / WhatsApp</div>
               <div className="contactBtns">
-                <a className="btn" href={tg1} target="_blank" rel="noreferrer">
-                  Telegram (Менеджер 1)
-                </a>
-                <a className="btn" href={tg2} target="_blank" rel="noreferrer">
-                  Telegram (Менеджер 2)
-                </a>
-                <a className="btn" href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noreferrer">
-                  WhatsApp
-                </a>
+                <a className="btn" href={tg1} target="_blank" rel="noreferrer">Telegram (Менеджер 1)</a>
+                <a className="btn" href={tg2} target="_blank" rel="noreferrer">Telegram (Менеджер 2)</a>
+                <a className="btn" href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noreferrer">WhatsApp</a>
               </div>
             </div>
 
             <div className="card">
               <b>VK</b>
-              <div className="muted" style={{ marginTop: 6 }}>
-                Можно написать в VK
-              </div>
+              <div className="muted" style={{ marginTop: 6 }}>Можно написать в VK</div>
               <div style={{ marginTop: 12 }}>
-                <a className="btn btnWide" href={VK_LINK} target="_blank" rel="noreferrer">
-                  Открыть VK
-                </a>
+                <a className="btn btnWide" href={VK_LINK} target="_blank" rel="noreferrer">Открыть VK</a>
               </div>
             </div>
           </div>
         </section>
 
         <footer className="footer">
-          <div className="container">
-            © {new Date().getFullYear()} {COMPANY} • {CITY}
-          </div>
+          <div className="container">© {new Date().getFullYear()} {COMPANY} • {CITY}</div>
         </footer>
 
         {/* MODAL — Демонтаж варианты */}
@@ -746,9 +742,7 @@ export default function Page() {
                   <div className="modalTitle">Выберите тип демонтажа</div>
                   <div className="muted">Чтобы точнее посчитать ориентир.</div>
                 </div>
-                <button className="iconBtn" onClick={() => setDemoOpen(false)} aria-label="Закрыть">
-                  ✕
-                </button>
+                <button className="iconBtn" onClick={() => setDemoOpen(false)} aria-label="Закрыть">✕</button>
               </div>
 
               <div className="modalGrid">
@@ -766,12 +760,8 @@ export default function Page() {
               </div>
 
               <div className="modalBottom">
-                <div className="muted">
-                  Выбрано: <b>{demoVariant || "не выбрано"}</b>
-                </div>
-                <button className="btn btnGold" onClick={() => setDemoOpen(false)}>
-                  Готово
-                </button>
+                <div className="muted">Выбрано: <b>{demoVariant || "не выбрано"}</b></div>
+                <button className="btn btnGold" onClick={() => setDemoOpen(false)}>Готово</button>
               </div>
             </div>
           </div>
@@ -786,9 +776,7 @@ export default function Page() {
                   <div className="modalTitle">Выберите несколько услуг</div>
                   <div className="muted">Это поможет собрать смету точнее.</div>
                 </div>
-                <button className="iconBtn" onClick={() => setMultiOpen(false)} aria-label="Закрыть">
-                  ✕
-                </button>
+                <button className="iconBtn" onClick={() => setMultiOpen(false)} aria-label="Закрыть">✕</button>
               </div>
 
               <div className="modalGrid">
@@ -808,12 +796,8 @@ export default function Page() {
               </div>
 
               <div className="modalBottom">
-                <div className="muted">
-                  Выбрано: <b>{chosenMultiList.length ? chosenMultiList.join(", ") : "ничего"}</b>
-                </div>
-                <button className="btn btnGold" onClick={() => setMultiOpen(false)}>
-                  Готово
-                </button>
+                <div className="muted">Выбрано: <b>{chosenMultiList.length ? chosenMultiList.join(", ") : "ничего"}</b></div>
+                <button className="btn btnGold" onClick={() => setMultiOpen(false)}>Готово</button>
               </div>
             </div>
           </div>
